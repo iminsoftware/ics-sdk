@@ -1,0 +1,6 @@
+# JitPack 构建配置：直接安装预编译的 AAR 与 POM，不编译源码。
+# $VERSION 为 Git tag 名，必须与 releases/ 下的目录名、POM 中的版本号一致。
+jdk:
+  - openjdk11
+install:
+  - mvn install:install-file -Dfile=releases/$VERSION/ics-sdk-$VERSION.aar -DpomFile=releases/$VERSION/ics-sdk-$VERSION.pom -Dpackaging=aar
