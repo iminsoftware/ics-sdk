@@ -1,14 +1,14 @@
 # iCS SDK
 
-[English](README.en.md)
+[中文](README.zh-CN.md)
 
-iCS SDK 为 iMin 设备应用提供统一的设备功能接口，覆盖设备信息、常用设置、小票与标签打印、钱箱、扫码头配置、电子秤、状态指示灯、PSAM、GlowEdge 灯带、设备功能检测和配置状态查询。
+iCS SDK provides a unified device interface for apps running on iMin devices, covering device information, common settings, receipt and label printing, cash drawer, scanner configuration, electronic scale, status indicator light, PSAM, GlowEdge light strip, device capability detection, and configuration status query.
 
 [![](https://jitpack.io/v/iminsoftware/ics-sdk.svg)](https://jitpack.io/#iminsoftware/ics-sdk)
 
-## 集成
+## Installation
 
-在 `settings.gradle` 中添加 JitPack 仓库：
+Add the JitPack repository in `settings.gradle`:
 
 ```groovy
 dependencyResolutionManagement {
@@ -20,7 +20,7 @@ dependencyResolutionManagement {
 }
 ```
 
-在应用模块的 `build.gradle` 中添加依赖：
+Add the dependency in your app module's `build.gradle`:
 
 ```groovy
 dependencies {
@@ -28,9 +28,9 @@ dependencies {
 }
 ```
 
-最低支持 Android 5.0（API 21）。
+Requires Android 5.0 (API 21) or later.
 
-## 快速开始
+## Quick Start
 
 ```kotlin
 import com.imin.ics.sdk.ICS
@@ -41,39 +41,39 @@ class App : Application() {
         super.onCreate()
         ICS.init(this, callback = object : IcsInitCallback {
             override fun onConnected() {
-                // SDK 已就绪，可以调用设备功能。
+                // SDK is ready. Device features can be called now.
             }
 
             override fun onDisconnected() {
-                // 连接已断开，暂停设备操作。
+                // Connection lost. Pause device operations.
             }
 
             override fun onFailed(code: Int, message: String) {
-                // 根据错误码处理初始化失败。
+                // Handle the initialization failure based on the error code.
             }
         })
     }
 }
 ```
 
-不再使用时释放资源：
+Release resources when no longer needed:
 
 ```kotlin
 ICS.release()
 ```
 
-## 文档
+## Documentation
 
-完整接口说明见 [iCS SDK 接入文档](docs/iCS-SDK-Guide.md)。
+See the [iCS SDK Integration Guide](docs/iCS-SDK-Guide-en.md) for the full API reference.
 
-## 注意事项
+## Notes
 
-- 本 SDK 已包含 iMin 设备服务通信接口。如果应用中已引入旧版 `IminLibs` 或 `deviceSdk`，请先移除，否则打包时会出现 `Duplicate class` 错误。
-- 本 SDK 已内置电子秤依赖（`com.imin.scalelibrary`）。请勿在应用中重复引入 `iMinEscale_SDK.jar`，否则打包时会出现 `Duplicate class` 错误。
-- 不同设备支持的功能不同，调用硬件功能前请先检测设备是否支持。
+- This SDK already includes the iMin device service interfaces. If your app depends on the legacy `IminLibs` or `deviceSdk`, remove them first, or the build will fail with `Duplicate class` errors.
+- This SDK already bundles the scale library (`com.imin.scalelibrary`). Do not add `iMinEscale_SDK.jar` to your app again, or the build will fail with `Duplicate class` errors.
+- Supported features vary by device. Check device support before calling hardware features.
 
-## 版本记录
+## Changelog
 
-| 版本 | 日期 | 说明 |
+| Version | Date | Notes |
 | --- | --- | --- |
-| 1.0.0 | 2026-11-26 | 首个正式版本。 |
+| 1.0.0 | 2026-11-26 | First stable release. |
