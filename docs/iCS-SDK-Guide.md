@@ -4,6 +4,8 @@
 > 最低系统版本：Android 5.0（API 21）  
 > 更新日期：2026-11-26
 
+[English](iCS-SDK-Guide-en.md)
+
 ## 1. SDK 简介
 
 iCS SDK 为 iMin 设备应用提供统一的设备功能接口，包括：
