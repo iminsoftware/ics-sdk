@@ -4,10 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.text.InputType
 import androidx.core.content.ContextCompat
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.imin.ics.sample.BaseDemoActivity
 import com.imin.ics.sample.R
 import com.imin.ics.sdk.ICS
@@ -38,9 +35,7 @@ class ScannerActivity : BaseDemoActivity() {
         showHint(R.string.scanner_hint)
 
         // Input field for the direct-fill and keyboard output modes.
-        val inputLayout = TextInputLayout(this).apply { hint = getString(R.string.sc_input_hint) }
-        inputLayout.addView(TextInputEditText(inputLayout.context).apply { inputType = InputType.TYPE_CLASS_TEXT })
-        addContentView(inputLayout)
+        addInput(R.string.sc_input_hint)
 
         // §11.1 Recommended: send the whole configuration at once. Only non-null fields are sent.
         addButton(R.string.sc_apply_config) {

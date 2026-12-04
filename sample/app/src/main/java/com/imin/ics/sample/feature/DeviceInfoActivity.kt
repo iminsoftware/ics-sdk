@@ -37,6 +37,12 @@ class DeviceInfoActivity : BaseDemoActivity() {
         addQuery(R.string.di_battery, "DEVICE_INFO_BATTERY_INFO")
         // §5.11 data: SoftwareInfo (§17.7)
         addQuery(R.string.di_software, "DEVICE_INFO_SW_INFO")
+        // §5.12 data: String, serial number. It identifies the device, so do not write it to logs.
+        addQuery(R.string.di_sn, "DEVICE_INFO_GET_SN")
+        // §5.13 data: HardwareInfo (§17.8)
+        addQuery(R.string.di_hardware, "DEVICE_INFO_HW_INFO")
+        // §5.14 data: NetworkInfo (§17.9)
+        addQuery(R.string.di_network, "DEVICE_INFO_NETWORK_INFO")
     }
 
     private fun addQuery(labelRes: Int, name: String) {

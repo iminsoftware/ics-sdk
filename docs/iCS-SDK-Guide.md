@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | 初始化与释放 | `ICS` | `init`、`release`、`getVersion` | 3 |
 | 设备信息 | `ICS.admin()` | `getDeviceInfoAsyn` | 5 |
-| 常用设备设置 | `ICS.admin()` | `setBTName`、`screenTimeout`、`screenBrightness`、`wifiEnable` 等 | 6 |
+| 设备设置与应用管理 | `ICS.admin()` | `setBTName`、`screenBrightness`、`setHideStatusBar`、`installApp`、`setPermissionGrantState`、`sendAMCommandAsyn` 等 | 6 |
 | 小票打印 | `ICS.printer().lineApi()` | `initLine`、`printText`、`printBarCode`、`printQrCode`、`printBitmap`、`autoOut` 等 | 7 |
 | 标签打印 | `ICS.printer().canvasApi()` | `initCanvas`、`renderText`、`renderBarCode`、`printCanvas` 等 | 8 |
 | 打印机查询与设置 | `ICS.printer().queryApi()` | `getStatus`、`getInfo`、`setConfig` | 9 |
@@ -186,6 +186,7 @@ val callback = object : IIcsCallback.Stub() {
 | `1010` | `ICS_VERSION_MISMATCH` | SDK 版本低于 `requireMinVersion`。 |
 | `1011` | `ICS_API_UNAVAILABLE` | `requireApis` 中有当前设备不可用的功能。 |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | 调用了预览接口但未开启 `allowPreview`。 |
+| `2000` | `ICS_CLEAR_APP_FAIL` | 清除应用数据失败。检查包名是否正确。 |
 | `3001` | `ICS_PRINTER_DISCONNECT` | 打印机未连接。 |
 | `3002` | `ICS_PRINTER_UNUSUAL` | 打印机异常。 |
 | `3003` | `ICS_PRINTER_UNCAP` | 打印机开盖。 |
@@ -401,9 +402,60 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_BATTERY_INFO", callback)
 ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_SW_INFO", callback)
 ```
 
-## 6. 常用设备设置
+### 5.12 获取设备 SN
 
-以下接口均通过 `ICS.admin()` 调用。设置成功时返回 `code=0`，`data` 无业务内容。参数取值不合法时返回 `1006`，`message` 说明原因。设备不支持对应功能时返回 `1001`，系统执行失败时返回 `1009`。
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| 功能 | 获取设备序列号 |
+| 参数 | `name`：`DEVICE_INFO_GET_SN`<br>`cb`：结果回调 |
+| 返回参数 | `data`：String，设备序列号 |
+| 说明 | SN 能唯一标识设备，属于敏感信息，不要写入日志 |
+
+示例：
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_GET_SN", object : IIcsCallback.Stub() {
+    override fun onResult(result: String?) {
+        val sn = JSONObject(result ?: "{}").optString("data")
+    }
+})
+```
+
+### 5.13 获取硬件信息
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| 功能 | 获取品牌、型号、设备名称、硬件平台、序列号等硬件信息 |
+| 参数 | `name`：`DEVICE_INFO_HW_INFO`<br>`cb`：结果回调 |
+| 返回参数 | `data`：Object，字段见 17.8 `HardwareInfo` |
+
+示例：
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_HW_INFO", callback)
+```
+
+### 5.14 获取网络信息
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| 功能 | 获取 IMEI、Wi-Fi IP、MAC 地址和 SIM 卡信息 |
+| 参数 | `name`：`DEVICE_INFO_NETWORK_INFO`<br>`cb`：结果回调 |
+| 返回参数 | `data`：Object，字段见 17.9 `NetworkInfo` |
+| 说明 | 返回内容包含 IMEI、MAC 地址等敏感信息，不要写入日志 |
+
+示例：
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_NETWORK_INFO", callback)
+```
+
+## 6. 设备设置与应用管理
+
+以下接口均通过 `ICS.admin()` 调用。除经 `sendAMCommandAsyn` 下发的指令（返回格式见 6.19）外，设置成功时返回 `code=0`，`data` 无业务内容。参数取值不合法时返回 `1006`，`message` 说明原因。设备不支持对应功能时返回 `1001`，系统执行失败时返回 `1009`。
 
 ### 6.1 设置蓝牙名称
 
@@ -524,6 +576,208 @@ ICS.admin().bluetoothEnable(AdminApi.STATE_DISABLED, callback)
 ```kotlin
 ICS.admin().setVolume(AudioManager.STREAM_MUSIC, 8, callback)
 ```
+
+### 6.9 设置悬浮窗权限
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setAppsHaveAlertWindowPermiss(packageName: String, enabled: Boolean, cb: IIcsCallback)` |
+| 功能 | 允许或撤销指定应用显示悬浮窗 |
+| 参数 | `packageName`：String，应用包名，不能为空<br>`enabled`：Boolean，`true` 允许，`false` 撤销<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示设置成功；包名为空时返回 `1006` |
+
+示例：
+
+```kotlin
+ICS.admin().setAppsHaveAlertWindowPermiss("com.example.app", true, callback)
+```
+
+### 6.10 显示 / 隐藏状态栏
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setHideStatusBar(isHide: Boolean, cb: IIcsCallback)` |
+| 功能 | 隐藏或显示系统状态栏 |
+| 参数 | `isHide`：Boolean，`true` 隐藏，`false` 显示<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示设置成功 |
+| 说明 | 设置对整台设备生效，应用退出后不会自动恢复 |
+
+示例：
+
+```kotlin
+ICS.admin().setHideStatusBar(true, callback)
+```
+
+### 6.11 显示 / 隐藏导航栏
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setHideNavigationBar(isHide: Boolean, cb: IIcsCallback)` |
+| 功能 | 隐藏或显示系统导航栏 |
+| 参数 | `isHide`：Boolean，`true` 隐藏，`false` 显示<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示设置成功 |
+| 说明 | 设置对整台设备生效，应用退出后不会自动恢复 |
+
+示例：
+
+```kotlin
+ICS.admin().setHideNavigationBar(true, callback)
+```
+
+### 6.12 设置系统时间与时区
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setTime(value: Long, cb: IIcsCallback)`<br>`fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| 功能 | `setTime`：设置系统时间<br>`sendAMCommandAsyn`：设置时区，JSON 见下方示例 |
+| 参数 | `value`：Long，时间戳，单位为毫秒<br>`json`：`{"oemConfig":{"setTimeZone":"Asia/Shanghai"}}`，`setTimeZone` 必须是 `TimeZone.getAvailableIDs()` 中的值<br>`cb`：结果回调 |
+| 返回参数 | `setTime`：`code=0` 表示设置成功<br>`sendAMCommandAsyn`：返回格式见 6.19。时区 ID 无效时 `data.setTimeZone.code` 为 `3`，`msg` 说明原因 |
+| 说明 | 目前设置时区成功时，`data.setTimeZone.code` 也返回 `1`，不能作为成功依据。请以 `data.setTimeZone.code` 不等于 `3` 且设备时区已变更为准 |
+
+示例：
+
+```kotlin
+val admin = ICS.admin()
+admin.setTime(System.currentTimeMillis(), callback)
+
+val json = JSONObject().put("oemConfig", JSONObject().put("setTimeZone", "Asia/Shanghai"))
+admin.sendAMCommandAsyn(json.toString(), callback)
+```
+
+### 6.13 静默安装 APK
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun installApp(traceId: String, apkUri: String, installApkPackage: String, isLaunchAfterInstallation: Boolean, cb: IIcsCallback)`<br>`fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| 功能 | 不弹出确认界面，直接安装设备上的 APK 文件。需要安装后删除 APK 时使用 `sendAMCommandAsyn` |
+| 参数 | `installApp`：<br>`traceId`：String，请求标识，原样返回在结果的 `traceId` 中，用于对应请求与结果<br>`apkUri`：String，APK 在设备上的路径，例如 `/sdcard/Download/app.apk`<br>`installApkPackage`：String，APK 的包名<br>`isLaunchAfterInstallation`：Boolean，安装后是否启动应用<br>`sendAMCommandAsyn` 的 `json`：<br>`{"oemConfig":{"installApkPath":"/sdcard/Download/app.apk","installApkPackage":"com.example.app","isLaunchAfterInstallation":true,"isDeleteAfterInstallation":true}}`<br>`isDeleteAfterInstallation`：Boolean，安装后是否删除 APK 文件<br>其余字段含义同 `installApp` |
+| 返回参数 | 返回格式见 6.19，安装结果在 `data.installApk` 中<br>`data.installApk.code=0` 只表示安装请求已提交给系统，文件不存在时也返回 `0`。安装是否成功请通过 `PackageManager` 查询包是否已安装或版本是否已更新 |
+| 说明 | APK 需使用有效签名，未签名的 APK 无法安装 |
+
+示例：
+
+```kotlin
+// 只安装
+ICS.admin().installApp(
+    UUID.randomUUID().toString(),
+    "/sdcard/Download/app.apk",
+    "com.example.app",
+    false,
+    callback
+)
+
+// 安装后删除 APK
+val oemConfig = JSONObject()
+    .put("installApkPath", "/sdcard/Download/app.apk")
+    .put("installApkPackage", "com.example.app")
+    .put("isLaunchAfterInstallation", false)
+    .put("isDeleteAfterInstallation", true)
+ICS.admin().sendAMCommandAsyn(JSONObject().put("oemConfig", oemConfig).toString(), callback)
+```
+
+### 6.14 清除应用数据
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun clearAppData(packageName: String, cb: IIcsCallback)` |
+| 功能 | 清除指定应用的全部数据，效果等同于在系统设置中清除存储 |
+| 参数 | `packageName`：String，应用包名<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示清除成功；清除失败或应用不存在时返回 `2000` |
+| 说明 | 清除时目标应用会被强制停止。不要传入调用方自身的包名，否则调用方会被结束 |
+
+示例：
+
+```kotlin
+ICS.admin().clearAppData("com.example.app", callback)
+```
+
+### 6.15 设置应用开机自启
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setAppStartOnBoot(packageName: String, value: Boolean, cb: IIcsCallback)` |
+| 功能 | 设置指定应用是否在设备开机后自动启动 |
+| 参数 | `packageName`：String，应用包名<br>`value`：Boolean，`true` 开机自启，`false` 取消<br>`cb`：结果回调 |
+| 返回参数 | 返回格式见 6.19，结果在 `data.<包名>.setAppStartOnBoot.code` 中，`0` 表示设置成功 |
+
+示例：
+
+```kotlin
+ICS.admin().setAppStartOnBoot("com.example.app", true, callback)
+```
+
+### 6.16 授予或拒绝单个权限
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setPermissionGrantState(packageName: String, permission: String, permissionPolicyType: String, cb: IIcsCallback)` |
+| 功能 | 设置指定应用某个运行时权限的授予状态，用户无法在系统设置中修改 |
+| 参数 | `packageName`：String，应用包名<br>`permission`：String，权限名，例如 `Manifest.permission.CAMERA`，必须在目标应用的清单中声明<br>`permissionPolicyType`：String<br>`AdminApi.PERMISSION_GRANT`：授予<br>`AdminApi.PERMISSION_DENY`：拒绝<br>`AdminApi.PERMISSION_PROMPT`：恢复默认，由用户决定<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示请求已执行 |
+
+示例：
+
+```kotlin
+ICS.admin().setPermissionGrantState(
+    "com.example.app",
+    Manifest.permission.CAMERA,
+    AdminApi.PERMISSION_GRANT,
+    callback
+)
+```
+
+### 6.17 授予或拒绝全部声明的权限
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun setPermissionPolicy(packageName: String, permissionPolicyType: String, cb: IIcsCallback)` |
+| 功能 | 对指定应用在清单中声明的全部危险权限，统一设置授予状态 |
+| 参数 | `packageName`：String，应用包名<br>`permissionPolicyType`：String，取值同 6.16<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示请求已执行；应用不存在时返回 `1009` |
+| 说明 | 部分权限设置失败时也返回 `0`，需要确认结果时可用 `ContextCompat.checkSelfPermission()` 在目标应用内检查 |
+
+示例：
+
+```kotlin
+ICS.admin().setPermissionPolicy("com.example.app", AdminApi.PERMISSION_GRANT, callback)
+```
+
+### 6.18 批量授予权限
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| 功能 | 一次设置一个或多个应用的多个权限 |
+| 参数 | `json`：<br>`{"applications":[{"packageName":"com.example.app","permissionGrants":[{"permission":"android.permission.CAMERA","policy":"GRANT"},{"permission":"android.permission.RECORD_AUDIO","policy":"GRANT"}]}]}`<br>`applications`：Array，每项对应一个应用<br>`packageName`：String，应用包名<br>`permissionGrants`：Array，每项包含 `permission` 权限名和 `policy`（`GRANT` 授予、`DENY` 拒绝、`PROMPT` 恢复默认）<br>`cb`：结果回调 |
+| 返回参数 | 返回格式见 6.19，结果在 `data.<包名>.permissionGrants.code` 中，`0` 表示设置成功 |
+| 说明 | 通过本接口授予的权限会被系统锁定，之后无法再用 6.16、6.17 撤销 |
+
+示例：
+
+```kotlin
+val grants = JSONArray()
+    .put(JSONObject().put("permission", Manifest.permission.CAMERA).put("policy", "GRANT"))
+    .put(JSONObject().put("permission", Manifest.permission.RECORD_AUDIO).put("policy", "GRANT"))
+val app = JSONObject().put("packageName", "com.example.app").put("permissionGrants", grants)
+val json = JSONObject().put("applications", JSONArray().put(app))
+ICS.admin().sendAMCommandAsyn(json.toString(), callback)
+```
+
+### 6.19 JSON 指令通道的返回格式
+
+6.12、6.13、6.15、6.18 中经 `sendAMCommandAsyn` 下发的指令（`installApp`、`setAppStartOnBoot` 内部也使用该通道），返回格式与 4.1 不同：
+
+```json
+{"code":0,"traceId":"...","data":{"<指令名>":{"code":0,"msg":"true"}}}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `code` | 指令是否被受理。`0` 受理，`1` 参数无效，`2` 设备不支持，`3` 系统错误。 |
+| `traceId` | 请求中带了 `traceId` 时原样返回。 |
+| `data` | 每条指令的执行结果，键为指令名。按应用下发的指令（6.15、6.18）多一层包名。 |
+| `data.<指令名>.code` | 该指令的结果：`0` 成功，`1` 参数无效，`2` 设备不支持，`3` 系统错误。 |
+| `data.<指令名>.msg` | 结果说明或错误信息。 |
 
 ## 7. 小票打印
 
@@ -1690,6 +1944,7 @@ ICS.glowEdge().setColorSource("custom", callback)
 | PSAM | 调用 `close()`。 |
 | GlowEdge | 调用 `disconnect()`。 |
 | 事务打印 | 调用 `enableTransMode(false)`。 |
+| 状态栏 / 导航栏 | 隐藏过的，调用 `setHideStatusBar(false)` / `setHideNavigationBar(false)` 恢复。 |
 | iCS SDK | 调用 `ICS.release()`。 |
 
 接入检查：
@@ -1702,7 +1957,7 @@ ICS.glowEdge().setColorSource("custom", callback)
 - [ ] 打印参数使用设备查询返回的支持值。
 - [ ] 扫码配置优先使用 `applyConfig()` 一次提交。
 - [ ] 页面结束时注销电子秤监听，关闭指示灯、PSAM 和 GlowEdge 连接。
-- [ ] 日志中不记录卡片数据、支付数据或其他敏感内容。
+- [ ] 日志中不记录卡片数据、支付数据、SN、IMEI、MAC 地址或其他敏感内容。
 
 ## 17. 设备信息返回数据参考
 
@@ -1801,6 +2056,39 @@ ICS.glowEdge().setColorSource("custom", callback)
 | `icsversion` | String | iCS 服务版本。 |
 | `icpversion` | String | 配置服务版本。 |
 | `systemUpdateInfo` | Object | 系统更新信息：`updateStatus` 更新状态、`updateReceivedTime` 首次收到更新的时间。 |
+
+### 17.8 `HardwareInfo`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `brand` | String | 设备品牌，例如 `iMin`。 |
+| `manufacturer` | String | 制造商，例如 `iMin Technology`。 |
+| `model` | String | 设备型号，例如 `I26M01`。 |
+| `deviceName` | String | 设备名称，例如 `Swift 3`。 |
+| `product_code` | String | 产品编码。 |
+| `hardware` | String | 硬件平台，例如 `mt8781`。 |
+| `soc` | String | 芯片厂商，例如 `Mediatek`。 |
+| `deviceBasebandVersion` | String | 基带版本。 |
+| `serialNumber` | String | 设备序列号。 |
+| `enterpriseSpecificId` | String | 企业设备 ID。 |
+| `batteryShutdownTemperatures` / `batteryThrottlingTemperatures` | Number[] | 每块电池的关机 / 降频温度阈值（摄氏度）。 |
+| `cpuShutdownTemperatures` / `cpuThrottlingTemperatures` | Number[] | 每个 CPU 的关机 / 降频温度阈值（摄氏度）。 |
+| `gpuShutdownTemperatures` / `gpuThrottlingTemperatures` | Number[] | 每个 GPU 的关机 / 降频温度阈值（摄氏度）。 |
+| `skinShutdownTemperatures` / `skinThrottlingTemperatures` | Number[] | 机身关机 / 降频温度阈值（摄氏度）。 |
+
+温度阈值字段只在设备策略允许时返回，多数设备不包含这些字段。
+
+### 17.9 `NetworkInfo`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `imei` | String | IMEI 号码。 |
+| `meid` | String | MEID 号码，仅 CDMA 设备返回。 |
+| `wifiIP` | String | Wi-Fi IP 地址。 |
+| `wifiMacAddress` | String | Wi-Fi MAC 地址。 |
+| `btmac` | String | 蓝牙 MAC 地址。 |
+| `lan_mac` | String | 有线网卡 MAC 地址。 |
+| `telephonyInfos` | Array | 每张 SIM 卡的信息，每项含 `phoneNumber` 电话号码和 `carrierName` 运营商名称。无 SIM 卡时为空数组。 |
 
 ## 18. 打印样式参数参考
 

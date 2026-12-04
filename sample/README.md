@@ -33,7 +33,8 @@ The SDK is pulled from JitPack (`com.github.iminsoftware:ics-sdk:1.0.0`), so the
 | `SampleApp.kt` | §3 Initialization and release |
 | `BaseDemoActivity.kt` | §4 Results and error handling |
 | `feature/DeviceInfoActivity.kt` | §5 Device information |
-| `feature/DeviceSettingsActivity.kt` | §6 Common device settings |
+| `feature/DeviceSettingsActivity.kt` | §6.1–§6.8 Common device settings |
+| `feature/AppManagementActivity.kt` | §6.9–§6.19 App and system management |
 | `feature/ReceiptPrintActivity.kt` | §7 Receipt printing |
 | `feature/LabelPrintActivity.kt` | §8 Label printing |
 | `feature/PrinterQueryActivity.kt` | §9 Printer query and settings |
@@ -46,4 +47,4 @@ The SDK is pulled from JitPack (`com.github.iminsoftware:ics-sdk:1.0.0`), so the
 
 Source files are under `app/src/main/java/com/imin/ics/sample/`. The UI is available in English, Simplified Chinese and Traditional Chinese.
 
-Buttons on the device settings page change real device settings.
+Buttons on the device settings and app management pages change real device settings. The app management page restores hidden system bars when you close it.

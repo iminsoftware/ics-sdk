@@ -21,7 +21,8 @@
 
     <!-- Feature titles -->
     <string name="feature_device_info">5. Device Information</string>
-    <string name="feature_device_settings">6. Common Device Settings</string>
+    <string name="feature_device_settings">6.1–6.8 Common Device Settings</string>
+    <string name="feature_app_management">6.9–6.18 App and System Management</string>
     <string name="feature_receipt_print">7. Receipt Printing</string>
     <string name="feature_label_print">8. Label Printing</string>
     <string name="feature_printer_query">9. Printer Query and Settings</string>
@@ -44,6 +45,9 @@
     <string name="di_cpu">5.9 CPU information</string>
     <string name="di_battery">5.10 Battery information</string>
     <string name="di_software">5.11 Software information</string>
+    <string name="di_sn">5.12 Serial number</string>
+    <string name="di_hardware">5.13 Hardware information</string>
+    <string name="di_network">5.14 Network information</string>
 
     <!-- 6. Device settings -->
     <string name="settings_hint">These buttons change real device settings.</string>
@@ -59,6 +63,34 @@
     <string name="st_bt_off">6.7 Bluetooth off</string>
     <string name="st_bt_user">6.7 Bluetooth: user choice</string>
     <string name="st_volume">6.8 Media volume: half</string>
+
+    <!-- 6.9–6.18 App and system management -->
+    <string name="am_hint">These buttons change real device settings and act on this app unless a package name is entered. Hidden system bars are restored when you leave this page.</string>
+    <string name="am_alert_window_on">6.9 Allow floating windows for this app</string>
+    <string name="am_alert_window_off">6.9 Revoke floating windows for this app</string>
+    <string name="am_status_bar_hide">6.10 Hide status bar</string>
+    <string name="am_status_bar_show">6.10 Show status bar</string>
+    <string name="am_nav_bar_hide">6.11 Hide navigation bar</string>
+    <string name="am_nav_bar_show">6.11 Show navigation bar</string>
+    <string name="am_set_time">6.12 Set system time to now</string>
+    <string name="am_time_zone_hint">Time zone ID, e.g. Asia/Shanghai</string>
+    <string name="am_set_time_zone">6.12 Set time zone</string>
+    <string name="am_time_zone_invalid">\"%1$s\" is not a valid time zone ID.</string>
+    <string name="am_apk_path_hint">APK path on the device</string>
+    <string name="am_apk_package_hint">Package name in the APK</string>
+    <string name="am_launch_after_install">Launch after install</string>
+    <string name="am_delete_after_install">Delete the APK after install</string>
+    <string name="am_install">6.13 Install silently</string>
+    <string name="am_install_input_required">Enter the APK path and package name first.</string>
+    <string name="am_clear_package_hint">Package to clear (another app)</string>
+    <string name="am_clear_data">6.14 Clear app data</string>
+    <string name="am_package_required">Enter a package name first.</string>
+    <string name="am_clear_self">Clearing this app\u2019s own data would stop it. Enter another package.</string>
+    <string name="am_boot_on">6.15 Start this app on boot</string>
+    <string name="am_boot_off">6.15 Do not start this app on boot</string>
+    <string name="am_grant_camera">6.16 Grant camera permission to this app</string>
+    <string name="am_grant_all">6.17 Grant all declared permissions</string>
+    <string name="am_grant_list">6.18 Grant camera and microphone in one call</string>
 
     <!-- 7. Receipt printing -->
     <string name="rc_sample_receipt">Print a sample receipt</string>

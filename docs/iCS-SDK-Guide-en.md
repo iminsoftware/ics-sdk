@@ -14,7 +14,7 @@ Apps access every feature through `ICS`. Supported features vary by device, so c
 | --- | --- | --- | --- |
 | Initialization and release | `ICS` | `init`, `release`, `getVersion` | 3 |
 | Device information | `ICS.admin()` | `getDeviceInfoAsyn` | 5 |
-| Common device settings | `ICS.admin()` | `setBTName`, `screenTimeout`, `screenBrightness`, `wifiEnable`, etc. | 6 |
+| Device settings and app management | `ICS.admin()` | `setBTName`, `screenBrightness`, `setHideStatusBar`, `installApp`, `setPermissionGrantState`, `sendAMCommandAsyn`, etc. | 6 |
 | Receipt printing | `ICS.printer().lineApi()` | `initLine`, `printText`, `printBarCode`, `printQrCode`, `printBitmap`, `autoOut`, etc. | 7 |
 | Label printing | `ICS.printer().canvasApi()` | `initCanvas`, `renderText`, `renderBarCode`, `printCanvas`, etc. | 8 |
 | Printer query and settings | `ICS.printer().queryApi()` | `getStatus`, `getInfo`, `setConfig` | 9 |
@@ -186,6 +186,7 @@ val callback = object : IIcsCallback.Stub() {
 | `1010` | `ICS_VERSION_MISMATCH` | The SDK version is lower than `requireMinVersion`. |
 | `1011` | `ICS_API_UNAVAILABLE` | An API in `requireApis` is not available on this device. |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | A preview API was called without `allowPreview`. |
+| `2000` | `ICS_CLEAR_APP_FAIL` | Clearing app data failed. Check the package name. |
 | `3001` | `ICS_PRINTER_DISCONNECT` | Printer not connected. |
 | `3002` | `ICS_PRINTER_UNUSUAL` | Printer error. |
 | `3003` | `ICS_PRINTER_UNCAP` | Printer cover open. |
@@ -401,9 +402,60 @@ Example:
 ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_SW_INFO", callback)
 ```
 
-## 6. Common Device Settings
+### 5.12 Get Serial Number
 
-All of the following APIs are called through `ICS.admin()`. On success they return `code=0` with no business data in `data`. An invalid value returns `1006` and `message` explains why. If the device does not support the feature, the call returns `1001`; if the system fails to apply it, the call returns `1009`.
+| Property | Description |
+| --- | --- |
+| Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| Function | Gets the device serial number |
+| Parameter | `name`: `DEVICE_INFO_GET_SN`<br>`cb`: result callback |
+| Return Parameter | `data`: String, device serial number |
+| Note | The serial number uniquely identifies the device. Treat it as sensitive and do not write it to logs |
+
+Example:
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_GET_SN", object : IIcsCallback.Stub() {
+    override fun onResult(result: String?) {
+        val sn = JSONObject(result ?: "{}").optString("data")
+    }
+})
+```
+
+### 5.13 Get Hardware Information
+
+| Property | Description |
+| --- | --- |
+| Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| Function | Gets hardware information such as brand, model, device name, hardware platform and serial number |
+| Parameter | `name`: `DEVICE_INFO_HW_INFO`<br>`cb`: result callback |
+| Return Parameter | `data`: Object. Fields are in 17.8 `HardwareInfo` |
+
+Example:
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_HW_INFO", callback)
+```
+
+### 5.14 Get Network Information
+
+| Property | Description |
+| --- | --- |
+| Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
+| Function | Gets the IMEI, Wi-Fi IP, MAC addresses and SIM card information |
+| Parameter | `name`: `DEVICE_INFO_NETWORK_INFO`<br>`cb`: result callback |
+| Return Parameter | `data`: Object. Fields are in 17.9 `NetworkInfo` |
+| Note | The result contains sensitive data such as the IMEI and MAC addresses. Do not write it to logs |
+
+Example:
+
+```kotlin
+ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_NETWORK_INFO", callback)
+```
+
+## 6. Device Settings and App Management
+
+All of the following APIs are called through `ICS.admin()`. Except for commands sent through `sendAMCommandAsyn` (result format in 6.19), they return `code=0` with no business data in `data` on success. An invalid value returns `1006` and `message` explains why. If the device does not support the feature, the call returns `1001`; if the system fails to apply it, the call returns `1009`.
 
 ### 6.1 Set Bluetooth Name
 
@@ -524,6 +576,208 @@ Example:
 ```kotlin
 ICS.admin().setVolume(AudioManager.STREAM_MUSIC, 8, callback)
 ```
+
+### 6.9 Set Floating Window Permission
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setAppsHaveAlertWindowPermiss(packageName: String, enabled: Boolean, cb: IIcsCallback)` |
+| Function | Allows or revokes floating windows for an app |
+| Parameter | `packageName`: String, app package name, must not be empty<br>`enabled`: Boolean, `true` allow, `false` revoke<br>`cb`: result callback |
+| Return Parameter | `code=0` means the permission was set. An empty package name returns `1006` |
+
+Example:
+
+```kotlin
+ICS.admin().setAppsHaveAlertWindowPermiss("com.example.app", true, callback)
+```
+
+### 6.10 Show or Hide the Status Bar
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setHideStatusBar(isHide: Boolean, cb: IIcsCallback)` |
+| Function | Hides or shows the system status bar |
+| Parameter | `isHide`: Boolean, `true` hide, `false` show<br>`cb`: result callback |
+| Return Parameter | `code=0` means the setting was applied |
+| Note | The setting applies to the whole device and stays after the app exits |
+
+Example:
+
+```kotlin
+ICS.admin().setHideStatusBar(true, callback)
+```
+
+### 6.11 Show or Hide the Navigation Bar
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setHideNavigationBar(isHide: Boolean, cb: IIcsCallback)` |
+| Function | Hides or shows the system navigation bar |
+| Parameter | `isHide`: Boolean, `true` hide, `false` show<br>`cb`: result callback |
+| Return Parameter | `code=0` means the setting was applied |
+| Note | The setting applies to the whole device and stays after the app exits |
+
+Example:
+
+```kotlin
+ICS.admin().setHideNavigationBar(true, callback)
+```
+
+### 6.12 Set System Time and Time Zone
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setTime(value: Long, cb: IIcsCallback)`<br>`fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| Function | `setTime`: sets the system time<br>`sendAMCommandAsyn`: sets the time zone with the JSON below |
+| Parameter | `value`: Long, timestamp in milliseconds<br>`json`: `{"oemConfig":{"setTimeZone":"Asia/Shanghai"}}`. `setTimeZone` must be one of `TimeZone.getAvailableIDs()`<br>`cb`: result callback |
+| Return Parameter | `setTime`: `code=0` means the time was set<br>`sendAMCommandAsyn`: see 6.19 for the format. An invalid time zone ID gives `data.setTimeZone.code` = `3` with the reason in `msg` |
+| Note | Currently `data.setTimeZone.code` is `1` even when the time zone is set, so it cannot be used to confirm success. Treat a value other than `3` together with the changed device time zone as success |
+
+Example:
+
+```kotlin
+val admin = ICS.admin()
+admin.setTime(System.currentTimeMillis(), callback)
+
+val json = JSONObject().put("oemConfig", JSONObject().put("setTimeZone", "Asia/Shanghai"))
+admin.sendAMCommandAsyn(json.toString(), callback)
+```
+
+### 6.13 Install an APK Silently
+
+| Property | Description |
+| --- | --- |
+| Method | `fun installApp(traceId: String, apkUri: String, installApkPackage: String, isLaunchAfterInstallation: Boolean, cb: IIcsCallback)`<br>`fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| Function | Installs an APK file on the device without a confirmation screen. Use `sendAMCommandAsyn` when the APK must be deleted after install |
+| Parameter | `installApp`:<br>`traceId`: String, request ID echoed back as `traceId` in the result, used to match requests and results<br>`apkUri`: String, APK path on the device, for example `/sdcard/Download/app.apk`<br>`installApkPackage`: String, package name of the APK<br>`isLaunchAfterInstallation`: Boolean, whether to launch the app after install<br>`json` for `sendAMCommandAsyn`:<br>`{"oemConfig":{"installApkPath":"/sdcard/Download/app.apk","installApkPackage":"com.example.app","isLaunchAfterInstallation":true,"isDeleteAfterInstallation":true}}`<br>`isDeleteAfterInstallation`: Boolean, whether to delete the APK file after install<br>The other fields mean the same as in `installApp` |
+| Return Parameter | See 6.19 for the format. The install result is in `data.installApk`<br>`data.installApk.code=0` only means the request was handed to the system, and it is also `0` when the file does not exist. To confirm the install, check with `PackageManager` that the package is installed or its version changed |
+| Note | The APK must be signed. Unsigned APKs cannot be installed |
+
+Example:
+
+```kotlin
+// Install only
+ICS.admin().installApp(
+    UUID.randomUUID().toString(),
+    "/sdcard/Download/app.apk",
+    "com.example.app",
+    false,
+    callback
+)
+
+// Install and delete the APK
+val oemConfig = JSONObject()
+    .put("installApkPath", "/sdcard/Download/app.apk")
+    .put("installApkPackage", "com.example.app")
+    .put("isLaunchAfterInstallation", false)
+    .put("isDeleteAfterInstallation", true)
+ICS.admin().sendAMCommandAsyn(JSONObject().put("oemConfig", oemConfig).toString(), callback)
+```
+
+### 6.14 Clear App Data
+
+| Property | Description |
+| --- | --- |
+| Method | `fun clearAppData(packageName: String, cb: IIcsCallback)` |
+| Function | Clears all data of an app, the same as clearing storage in system settings |
+| Parameter | `packageName`: String, app package name<br>`cb`: result callback |
+| Return Parameter | `code=0` means the data was cleared. Returns `2000` if clearing failed or the app does not exist |
+| Note | The target app is force-stopped. Do not pass the caller's own package name, or the caller will be stopped |
+
+Example:
+
+```kotlin
+ICS.admin().clearAppData("com.example.app", callback)
+```
+
+### 6.15 Start an App on Boot
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setAppStartOnBoot(packageName: String, value: Boolean, cb: IIcsCallback)` |
+| Function | Sets whether an app starts automatically after the device boots |
+| Parameter | `packageName`: String, app package name<br>`value`: Boolean, `true` start on boot, `false` do not<br>`cb`: result callback |
+| Return Parameter | See 6.19 for the format. The result is in `data.<packageName>.setAppStartOnBoot.code`; `0` means success |
+
+Example:
+
+```kotlin
+ICS.admin().setAppStartOnBoot("com.example.app", true, callback)
+```
+
+### 6.16 Grant or Deny One Permission
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setPermissionGrantState(packageName: String, permission: String, permissionPolicyType: String, cb: IIcsCallback)` |
+| Function | Sets the grant state of one runtime permission for an app. Users cannot change it in system settings |
+| Parameter | `packageName`: String, app package name<br>`permission`: String, permission name, for example `Manifest.permission.CAMERA`. It must be declared in the target app's manifest<br>`permissionPolicyType`: String<br>`AdminApi.PERMISSION_GRANT`: grant<br>`AdminApi.PERMISSION_DENY`: deny<br>`AdminApi.PERMISSION_PROMPT`: back to default; the user decides<br>`cb`: result callback |
+| Return Parameter | `code=0` means the request was applied |
+
+Example:
+
+```kotlin
+ICS.admin().setPermissionGrantState(
+    "com.example.app",
+    Manifest.permission.CAMERA,
+    AdminApi.PERMISSION_GRANT,
+    callback
+)
+```
+
+### 6.17 Grant or Deny All Declared Permissions
+
+| Property | Description |
+| --- | --- |
+| Method | `fun setPermissionPolicy(packageName: String, permissionPolicyType: String, cb: IIcsCallback)` |
+| Function | Sets the same grant state for every dangerous permission declared in an app's manifest |
+| Parameter | `packageName`: String, app package name<br>`permissionPolicyType`: String, same values as 6.16<br>`cb`: result callback |
+| Return Parameter | `code=0` means the request was applied. Returns `1009` if the app does not exist |
+| Note | `0` is also returned when some permissions could not be changed. To confirm, check with `ContextCompat.checkSelfPermission()` inside the target app |
+
+Example:
+
+```kotlin
+ICS.admin().setPermissionPolicy("com.example.app", AdminApi.PERMISSION_GRANT, callback)
+```
+
+### 6.18 Grant a List of Permissions
+
+| Property | Description |
+| --- | --- |
+| Method | `fun sendAMCommandAsyn(json: String, cb: IIcsCallback)` |
+| Function | Sets several permissions for one or more apps in one call |
+| Parameter | `json`:<br>`{"applications":[{"packageName":"com.example.app","permissionGrants":[{"permission":"android.permission.CAMERA","policy":"GRANT"},{"permission":"android.permission.RECORD_AUDIO","policy":"GRANT"}]}]}`<br>`applications`: Array, one item per app<br>`packageName`: String, app package name<br>`permissionGrants`: Array. Each item has `permission`, the permission name, and `policy` (`GRANT`, `DENY`, or `PROMPT` for default)<br>`cb`: result callback |
+| Return Parameter | See 6.19 for the format. The result is in `data.<packageName>.permissionGrants.code`; `0` means success |
+| Note | Permissions granted this way are locked by the system and cannot be revoked later with 6.16 or 6.17 |
+
+Example:
+
+```kotlin
+val grants = JSONArray()
+    .put(JSONObject().put("permission", Manifest.permission.CAMERA).put("policy", "GRANT"))
+    .put(JSONObject().put("permission", Manifest.permission.RECORD_AUDIO).put("policy", "GRANT"))
+val app = JSONObject().put("packageName", "com.example.app").put("permissionGrants", grants)
+val json = JSONObject().put("applications", JSONArray().put(app))
+ICS.admin().sendAMCommandAsyn(json.toString(), callback)
+```
+
+### 6.19 Result Format of the JSON Command Channel
+
+Commands sent through `sendAMCommandAsyn` in 6.12, 6.13, 6.15 and 6.18 (`installApp` and `setAppStartOnBoot` also use this channel internally) return a format different from 4.1:
+
+```json
+{"code":0,"traceId":"...","data":{"<command>":{"code":0,"msg":"true"}}}
+```
+
+| Field | Description |
+| --- | --- |
+| `code` | Whether the command was accepted. `0` accepted, `1` invalid value, `2` not supported, `3` system error. |
+| `traceId` | Echoed back when the request contains `traceId`. |
+| `data` | Result of each command, keyed by command name. Per-app commands (6.15, 6.18) add a package name level. |
+| `data.<command>.code` | Result of that command: `0` success, `1` invalid value, `2` not supported, `3` system error. |
+| `data.<command>.msg` | Result description or error message. |
 
 ## 7. Receipt Printing
 
@@ -1690,6 +1944,7 @@ ICS.glowEdge().setColorSource("custom", callback)
 | PSAM | Call `close()`. |
 | GlowEdge | Call `disconnect()`. |
 | Transaction printing | Call `enableTransMode(false)`. |
+| Status bar / navigation bar | If hidden, call `setHideStatusBar(false)` / `setHideNavigationBar(false)`. |
 | iCS SDK | Call `ICS.release()`. |
 
 Checklist:
@@ -1702,7 +1957,7 @@ Checklist:
 - [ ] Use printer settings returned by the device query.
 - [ ] Prefer `applyConfig()` for scanner configuration.
 - [ ] When a page ends, unregister scale listeners and close the indicator light, PSAM and GlowEdge connections.
-- [ ] Do not log card data, payment data or other sensitive content.
+- [ ] Do not log card data, payment data, serial numbers, IMEI, MAC addresses or other sensitive content.
 
 ## 17. Device Information Data Reference
 
@@ -1801,6 +2056,39 @@ Checklist:
 | `icsversion` | String | iCS service version. |
 | `icpversion` | String | Configuration service version. |
 | `systemUpdateInfo` | Object | System update information: `updateStatus` update status, `updateReceivedTime` when the update was first received. |
+
+### 17.8 `HardwareInfo`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `brand` | String | Device brand, for example `iMin`. |
+| `manufacturer` | String | Manufacturer, for example `iMin Technology`. |
+| `model` | String | Device model, for example `I26M01`. |
+| `deviceName` | String | Device name, for example `Swift 3`. |
+| `product_code` | String | Product code. |
+| `hardware` | String | Hardware platform, for example `mt8781`. |
+| `soc` | String | Chip vendor, for example `Mediatek`. |
+| `deviceBasebandVersion` | String | Baseband version. |
+| `serialNumber` | String | Device serial number. |
+| `enterpriseSpecificId` | String | Enterprise-specific device ID. |
+| `batteryShutdownTemperatures` / `batteryThrottlingTemperatures` | Number[] | Shutdown / throttling temperature thresholds of each battery (°C). |
+| `cpuShutdownTemperatures` / `cpuThrottlingTemperatures` | Number[] | Shutdown / throttling temperature thresholds of each CPU (°C). |
+| `gpuShutdownTemperatures` / `gpuThrottlingTemperatures` | Number[] | Shutdown / throttling temperature thresholds of each GPU (°C). |
+| `skinShutdownTemperatures` / `skinThrottlingTemperatures` | Number[] | Device skin shutdown / throttling temperature thresholds (°C). |
+
+Temperature threshold fields are returned only when the device policy allows it; most devices omit them.
+
+### 17.9 `NetworkInfo`
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `imei` | String | IMEI number. |
+| `meid` | String | MEID number. CDMA devices only. |
+| `wifiIP` | String | Wi-Fi IP address. |
+| `wifiMacAddress` | String | Wi-Fi MAC address. |
+| `btmac` | String | Bluetooth MAC address. |
+| `lan_mac` | String | Ethernet MAC address. |
+| `telephonyInfos` | Array | Information for each SIM card. Each item has `phoneNumber` and `carrierName`. Empty when there is no SIM card. |
 
 ## 18. Print Style Reference
 

@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-iCS SDK provides a unified device interface for apps running on iMin devices, covering device information, common settings, receipt and label printing, cash drawer, scanner configuration, electronic scale, status indicator light, PSAM, and GlowEdge light strip.
+iCS SDK provides a unified device interface for apps running on iMin devices, covering device information, device settings and app management, receipt and label printing, cash drawer, scanner configuration, electronic scale, status indicator light, PSAM, and GlowEdge light strip.
 
 [![](https://jitpack.io/v/iminsoftware/ics-sdk.svg)](https://jitpack.io/#iminsoftware/ics-sdk)
 

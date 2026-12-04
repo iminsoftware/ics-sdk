@@ -1,11 +1,17 @@
 package com.imin.ics.sample
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.imin.ics.sample.databinding.ActivityDemoBinding
 import com.imin.ics.sdk.IIcsCallback
 import com.imin.ics.sdk.IcsErrorCode
@@ -78,6 +84,28 @@ abstract class BaseDemoActivity : AppCompatActivity() {
             view,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         )
+    }
+
+    /** Adds a single-line text field and returns it so the page can read the value. */
+    protected fun addInput(@StringRes hintRes: Int, initial: String = ""): EditText {
+        val layout = TextInputLayout(this).apply { hint = getString(hintRes) }
+        val edit = TextInputEditText(layout.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine()
+            setText(initial)
+        }
+        layout.addView(edit)
+        addContentView(layout)
+        return edit
+    }
+
+    protected fun addCheckBox(@StringRes labelRes: Int, checked: Boolean = false): CheckBox {
+        val box = MaterialCheckBox(this).apply {
+            setText(labelRes)
+            isChecked = checked
+        }
+        addContentView(box)
+        return box
     }
 
     protected fun runSafely(name: String, action: () -> Unit) {

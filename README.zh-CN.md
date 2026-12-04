@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-iCS SDK 为 iMin 设备应用提供统一的设备功能接口，覆盖设备信息、常用设置、小票与标签打印、钱箱、扫码头配置、电子秤、状态指示灯、PSAM 和 GlowEdge 灯带。
+iCS SDK 为 iMin 设备应用提供统一的设备功能接口，覆盖设备信息、设备设置与应用管理、小票与标签打印、钱箱、扫码头配置、电子秤、状态指示灯、PSAM 和 GlowEdge 灯带。
 
 [![](https://jitpack.io/v/iminsoftware/ics-sdk.svg)](https://jitpack.io/#iminsoftware/ics-sdk)
 

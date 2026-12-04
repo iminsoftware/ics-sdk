@@ -21,7 +21,8 @@
 
     <!-- 功能标题 -->
     <string name="feature_device_info">5. 设备信息</string>
-    <string name="feature_device_settings">6. 常用设备设置</string>
+    <string name="feature_device_settings">6.1–6.8 常用设备设置</string>
+    <string name="feature_app_management">6.9–6.18 应用与系统管控</string>
     <string name="feature_receipt_print">7. 小票打印</string>
     <string name="feature_label_print">8. 标签打印</string>
     <string name="feature_printer_query">9. 打印机查询与设置</string>
@@ -44,6 +45,9 @@
     <string name="di_cpu">5.9 CPU 信息</string>
     <string name="di_battery">5.10 电池信息</string>
     <string name="di_software">5.11 软件信息</string>
+    <string name="di_sn">5.12 设备 SN</string>
+    <string name="di_hardware">5.13 硬件信息</string>
+    <string name="di_network">5.14 网络信息</string>
 
     <!-- 6. 常用设备设置 -->
     <string name="settings_hint">以下按钮会修改设备的真实设置。</string>
@@ -59,6 +63,34 @@
     <string name="st_bt_off">6.7 关闭蓝牙</string>
     <string name="st_bt_user">6.7 蓝牙交由用户控制</string>
     <string name="st_volume">6.8 媒体音量：一半</string>
+
+    <!-- 6.9–6.18 应用与系统管控 -->
+    <string name="am_hint">以下按钮会修改设备的真实设置，未输入包名时操作对象为本应用。离开本页面时会自动恢复隐藏的状态栏和导航栏。</string>
+    <string name="am_alert_window_on">6.9 允许本应用显示悬浮窗</string>
+    <string name="am_alert_window_off">6.9 撤销本应用的悬浮窗权限</string>
+    <string name="am_status_bar_hide">6.10 隐藏状态栏</string>
+    <string name="am_status_bar_show">6.10 显示状态栏</string>
+    <string name="am_nav_bar_hide">6.11 隐藏导航栏</string>
+    <string name="am_nav_bar_show">6.11 显示导航栏</string>
+    <string name="am_set_time">6.12 系统时间设为当前时间</string>
+    <string name="am_time_zone_hint">时区 ID，例如 Asia/Shanghai</string>
+    <string name="am_set_time_zone">6.12 设置时区</string>
+    <string name="am_time_zone_invalid">「%1$s」不是有效的时区 ID。</string>
+    <string name="am_apk_path_hint">APK 在设备上的路径</string>
+    <string name="am_apk_package_hint">APK 的包名</string>
+    <string name="am_launch_after_install">安装后启动</string>
+    <string name="am_delete_after_install">安装后删除 APK</string>
+    <string name="am_install">6.13 静默安装</string>
+    <string name="am_install_input_required">请先输入 APK 路径和包名。</string>
+    <string name="am_clear_package_hint">要清除数据的包名（其他应用）</string>
+    <string name="am_clear_data">6.14 清除应用数据</string>
+    <string name="am_package_required">请先输入包名。</string>
+    <string name="am_clear_self">清除本应用的数据会导致本应用退出，请输入其他应用的包名。</string>
+    <string name="am_boot_on">6.15 本应用开机自启</string>
+    <string name="am_boot_off">6.15 取消本应用开机自启</string>
+    <string name="am_grant_camera">6.16 授予本应用相机权限</string>
+    <string name="am_grant_all">6.17 授予全部声明的权限</string>
+    <string name="am_grant_list">6.18 一次授予相机和麦克风权限</string>
 
     <!-- 7. 小票打印 -->
     <string name="rc_sample_receipt">打印一张示例小票</string>

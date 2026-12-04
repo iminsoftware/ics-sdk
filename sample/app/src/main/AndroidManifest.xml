@@ -3,6 +3,10 @@
 
     <!-- The iCS SDK AAR already declares the <queries> it needs, so no extra entries are required here. -->
 
+    <!-- Only used to demonstrate permission granting (Guide §6.16–§6.18). The sample never opens the camera or microphone. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <application
         android:name=".SampleApp"
         android:allowBackup="false"
@@ -22,6 +26,7 @@
 
         <activity android:name=".feature.DeviceInfoActivity" />
         <activity android:name=".feature.DeviceSettingsActivity" />
+        <activity android:name=".feature.AppManagementActivity" />
         <activity android:name=".feature.ReceiptPrintActivity" />
         <activity android:name=".feature.LabelPrintActivity" />
         <activity android:name=".feature.PrinterQueryActivity" />

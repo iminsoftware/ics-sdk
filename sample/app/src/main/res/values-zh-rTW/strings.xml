@@ -21,7 +21,8 @@
 
     <!-- 功能標題 -->
     <string name="feature_device_info">5. 裝置資訊</string>
-    <string name="feature_device_settings">6. 常用裝置設定</string>
+    <string name="feature_device_settings">6.1–6.8 常用裝置設定</string>
+    <string name="feature_app_management">6.9–6.18 應用程式與系統管控</string>
     <string name="feature_receipt_print">7. 收據列印</string>
     <string name="feature_label_print">8. 標籤列印</string>
     <string name="feature_printer_query">9. 印表機查詢與設定</string>
@@ -44,6 +45,9 @@
     <string name="di_cpu">5.9 CPU 資訊</string>
     <string name="di_battery">5.10 電池資訊</string>
     <string name="di_software">5.11 軟體資訊</string>
+    <string name="di_sn">5.12 裝置序號</string>
+    <string name="di_hardware">5.13 硬體資訊</string>
+    <string name="di_network">5.14 網路資訊</string>
 
     <!-- 6. 常用裝置設定 -->
     <string name="settings_hint">以下按鈕會修改裝置的實際設定。</string>
@@ -59,6 +63,34 @@
     <string name="st_bt_off">6.7 關閉藍牙</string>
     <string name="st_bt_user">6.7 藍牙交由使用者控制</string>
     <string name="st_volume">6.8 媒體音量：一半</string>
+
+    <!-- 6.9–6.18 應用程式與系統管控 -->
+    <string name="am_hint">以下按鈕會修改裝置的實際設定，未輸入套件名稱時操作對象為本應用程式。離開本頁面時會自動恢復隱藏的狀態列和導覽列。</string>
+    <string name="am_alert_window_on">6.9 允許本應用程式顯示懸浮視窗</string>
+    <string name="am_alert_window_off">6.9 撤銷本應用程式的懸浮視窗權限</string>
+    <string name="am_status_bar_hide">6.10 隱藏狀態列</string>
+    <string name="am_status_bar_show">6.10 顯示狀態列</string>
+    <string name="am_nav_bar_hide">6.11 隱藏導覽列</string>
+    <string name="am_nav_bar_show">6.11 顯示導覽列</string>
+    <string name="am_set_time">6.12 系統時間設為目前時間</string>
+    <string name="am_time_zone_hint">時區 ID，例如 Asia/Taipei</string>
+    <string name="am_set_time_zone">6.12 設定時區</string>
+    <string name="am_time_zone_invalid">「%1$s」不是有效的時區 ID。</string>
+    <string name="am_apk_path_hint">APK 在裝置上的路徑</string>
+    <string name="am_apk_package_hint">APK 的套件名稱</string>
+    <string name="am_launch_after_install">安裝後啟動</string>
+    <string name="am_delete_after_install">安裝後刪除 APK</string>
+    <string name="am_install">6.13 靜默安裝</string>
+    <string name="am_install_input_required">請先輸入 APK 路徑和套件名稱。</string>
+    <string name="am_clear_package_hint">要清除資料的套件名稱（其他應用程式）</string>
+    <string name="am_clear_data">6.14 清除應用程式資料</string>
+    <string name="am_package_required">請先輸入套件名稱。</string>
+    <string name="am_clear_self">清除本應用程式的資料會導致本應用程式結束，請輸入其他應用程式的套件名稱。</string>
+    <string name="am_boot_on">6.15 本應用程式開機自動啟動</string>
+    <string name="am_boot_off">6.15 取消本應用程式開機自動啟動</string>
+    <string name="am_grant_camera">6.16 授予本應用程式相機權限</string>
+    <string name="am_grant_all">6.17 授予全部宣告的權限</string>
+    <string name="am_grant_list">6.18 一次授予相機和麥克風權限</string>
 
     <!-- 7. 收據列印 -->
     <string name="rc_sample_receipt">列印一張範例收據</string>

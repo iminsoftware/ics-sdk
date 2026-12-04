@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.imin.ics.sample.databinding.ActivityMainBinding
+import com.imin.ics.sample.feature.AppManagementActivity
 import com.imin.ics.sample.feature.CashDrawerActivity
 import com.imin.ics.sample.feature.DeviceInfoActivity
 import com.imin.ics.sample.feature.DeviceSettingsActivity
@@ -49,6 +50,7 @@ class MainActivity : AppCompatActivity() {
 
         addFeature(R.string.feature_device_info, DeviceInfoActivity::class.java)
         addFeature(R.string.feature_device_settings, DeviceSettingsActivity::class.java)
+        addFeature(R.string.feature_app_management, AppManagementActivity::class.java)
         addFeature(R.string.feature_receipt_print, ReceiptPrintActivity::class.java)
         addFeature(R.string.feature_label_print, LabelPrintActivity::class.java)
         addFeature(R.string.feature_printer_query, PrinterQueryActivity::class.java)
