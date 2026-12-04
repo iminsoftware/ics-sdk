@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iCS SDK Sample</string>
+
+    <!-- Common -->
+    <string name="result_title">Result</string>
+    <string name="result_hint">Tap a button above. Results appear here.</string>
+    <string name="clear">Clear</string>
+    <string name="error_not_initialized">The SDK is not initialized. Go back and tap Initialize SDK.</string>
+
+    <!-- Home (Guide §3) -->
+    <string name="state_connecting">Connecting to the device service…</string>
+    <string name="state_connected">Connected. Device features are ready.</string>
+    <string name="state_disconnected">Disconnected. Waiting for the device service.</string>
+    <string name="state_failed">Initialization failed</string>
+    <string name="state_released">The SDK has been released</string>
+    <string name="main_sdk_version">iCS SDK version: %1$s</string>
+    <string name="main_init">Initialize SDK</string>
+    <string name="main_release">Release SDK</string>
+    <string name="main_features">Features (guide section numbers)</string>
+
+    <!-- Feature titles -->
+    <string name="feature_device_info">5. Device Information</string>
+    <string name="feature_device_settings">6. Common Device Settings</string>
+    <string name="feature_receipt_print">7. Receipt Printing</string>
+    <string name="feature_label_print">8. Label Printing</string>
+    <string name="feature_printer_query">9. Printer Query and Settings</string>
+    <string name="feature_cash_drawer">10. Cash Drawer</string>
+    <string name="feature_scanner">11. Scanner Configuration</string>
+    <string name="feature_scale">12. Electronic Scale</string>
+    <string name="feature_light">13. Status Indicator Light</string>
+    <string name="feature_psam">14. PSAM</string>
+    <string name="feature_glowedge">15. GlowEdge Light Strip</string>
+
+    <!-- 5. Device information -->
+    <string name="di_model">5.1 Device model</string>
+    <string name="di_platform">5.2 Hardware platform</string>
+    <string name="di_brand">5.3 Device brand</string>
+    <string name="di_dual_screen">5.4 Dual screen</string>
+    <string name="di_display">5.5 Display information</string>
+    <string name="di_memory">5.6 Total memory and storage</string>
+    <string name="di_memory_detail">5.7 Memory details</string>
+    <string name="di_storage">5.8 Storage details</string>
+    <string name="di_cpu">5.9 CPU information</string>
+    <string name="di_battery">5.10 Battery information</string>
+    <string name="di_software">5.11 Software information</string>
+
+    <!-- 6. Device settings -->
+    <string name="settings_hint">These buttons change real device settings.</string>
+    <string name="st_bt_name">6.1 Set Bluetooth name to \"iMin POS\"</string>
+    <string name="st_virtual_bt_name">6.2 Set virtual Bluetooth name to \"iMin POS\"</string>
+    <string name="st_screen_timeout">6.3 Screen timeout: 60 seconds</string>
+    <string name="st_brightness">6.4 Main screen brightness: 128</string>
+    <string name="st_sub_brightness">6.5 Secondary screen brightness: 128</string>
+    <string name="st_wifi_on">6.6 Wi-Fi on</string>
+    <string name="st_wifi_off">6.6 Wi-Fi off</string>
+    <string name="st_wifi_user">6.6 Wi-Fi: user choice</string>
+    <string name="st_bt_on">6.7 Bluetooth on</string>
+    <string name="st_bt_off">6.7 Bluetooth off</string>
+    <string name="st_bt_user">6.7 Bluetooth: user choice</string>
+    <string name="st_volume">6.8 Media volume: half</string>
+
+    <!-- 7. Receipt printing -->
+    <string name="rc_sample_receipt">Print a sample receipt</string>
+    <string name="rc_init_line">7.1 Initialize print style</string>
+    <string name="rc_print_text">7.2 Print text</string>
+    <string name="rc_add_text">7.3 Append text on the same line</string>
+    <string name="rc_print_columns">7.4 Print columns</string>
+    <string name="rc_barcode">7.5 Print barcode</string>
+    <string name="rc_qr_code">7.6 Print QR code</string>
+    <string name="rc_pdf417">7.7 Print PDF417</string>
+    <string name="rc_double_qr">7.8 Print two QR codes</string>
+    <string name="rc_bitmap">7.9 Print image</string>
+    <string name="rc_multi_bitmap">7.10 Print multiple images</string>
+    <string name="rc_color_bitmap">7.11 Print color image</string>
+    <string name="rc_divider">7.12 Print divider</string>
+    <string name="rc_feed">7.13 Feed paper</string>
+    <string name="rc_line_feed">7.13 Line feed</string>
+    <string name="rc_cut">7.14 Cut paper</string>
+    <string name="rc_partial_cut">7.14 Feed and partial cut (80 mm)</string>
+    <string name="rc_full_cut">7.14 Feed and full cut (80 mm)</string>
+    <string name="rc_retract">7.15 Retract paper</string>
+    <string name="rc_transaction">7.16 Transaction printing</string>
+
+    <!-- 8. Label printing -->
+    <string name="label_hint">For devices with label paper. Switch to label mode first, and switch back to receipt mode when done.</string>
+    <string name="lb_label_mode">9.4 Switch to label mode</string>
+    <string name="lb_receipt_mode">9.4 Switch back to receipt mode</string>
+    <string name="lb_print_sample">8.1–8.7 Print a sample label</string>
+
+    <!-- 9. Printer query and settings -->
+    <string name="pq_status">9.1 Printer status</string>
+    <string name="pq_model">9.2 Printer model</string>
+    <string name="pq_firmware">9.2 Firmware version</string>
+    <string name="pq_paper_type">9.2 Paper width</string>
+    <string name="pq_print_mode">9.2 Print mode</string>
+    <string name="pq_density">9.2 Current density</string>
+    <string name="pq_density_list">9.2 Available densities</string>
+    <string name="pq_speed_list">9.2 Available speeds</string>
+    <string name="pq_print_distance">9.2 Printed distance</string>
+    <string name="pq_cut_times">9.2 Cutter count</string>
+    <string name="pq_models">9.3 Printer models</string>
+    <string name="pq_set_density">9.4 Set density (from the available list)</string>
+    <string name="pq_set_speed">9.4 Set speed: medium</string>
+    <string name="pq_set_encoding">9.4 Set character encoding: UTF-8</string>
+    <string name="pq_density_list_empty">The density list is empty. This printer does not support changing density.</string>
+
+    <!-- 10. Cash drawer -->
+    <string name="cd_supported">10.1 Check cash drawer support</string>
+    <string name="cd_open">10.2 Open cash drawer</string>
+    <string name="cd_is_open">10.3 Cash drawer state</string>
+    <string name="cd_voltage">10.4 Set voltage level 2</string>
+    <string name="cd_not_supported">This device does not support a cash drawer.</string>
+
+    <!-- 11. Scanner -->
+    <string name="scanner_hint">Apply the configuration, then scan a code. Results appear in the field below or in the log.</string>
+    <string name="sc_input_hint">Scan into this field</string>
+    <string name="sc_apply_config">11.1 Apply recommended configuration</string>
+    <string name="sc_output_keyboard">11.2 Output: keyboard emulation</string>
+    <string name="sc_output_fill">11.2 Output: direct fill</string>
+    <string name="sc_suffix_enter">11.2 Suffix: Enter</string>
+    <string name="sc_broadcast_on">11.2 Result broadcast on</string>
+    <string name="sc_broadcast_off">11.2 Result broadcast off</string>
+    <string name="sc_broadcast_action">11.2 Set broadcast action</string>
+    <string name="sc_broadcast_extra">11.2 Set broadcast extra keys</string>
+    <string name="sc_sound_on">11.2 Scan sound on</string>
+    <string name="sc_sound_off">11.2 Scan sound off</string>
+    <string name="sc_broadcast_result">Scan broadcast: \"%1$s\" (%2$d bytes)</string>
+
+    <!-- 12. Scale -->
+    <string name="sl_weight_idle">Not weighing</string>
+    <string name="sl_weight">Net %1$d g · Tare %2$d g · %3$s</string>
+    <string name="sl_stable">Stable</string>
+    <string name="sl_unstable">Unstable</string>
+    <string name="sl_overload">Scale overloaded</string>
+    <string name="sl_light_weight">Weight is below the minimum</string>
+    <string name="sl_start">12.1–12.2 Start weighing</string>
+    <string name="sl_stop">12.3 Stop weighing</string>
+    <string name="sl_tare">12.4 Tare</string>
+    <string name="sl_zero">12.5 Zero</string>
+    <string name="sl_digital_tare">12.6 Digital tare: 100 g</string>
+    <string name="sl_capacity">12.7 Query capacity</string>
+    <string name="sl_firmware">12.7 Query firmware version</string>
+
+    <!-- 13. Indicator light -->
+    <string name="lt_supported">13.1 Check indicator light support</string>
+    <string name="lt_connect">13.2 Connect</string>
+    <string name="lt_green">13.3 Green on</string>
+    <string name="lt_red">13.3 Red on</string>
+    <string name="lt_off">13.3 Light off</string>
+    <string name="lt_red_led_on">13.4 Red LED on (single LED)</string>
+    <string name="lt_close">13.5 Disconnect</string>
+
+    <!-- 14. PSAM -->
+    <string name="psam_hint">Insert a PSAM card into the normal slot before testing.</string>
+    <string name="ps_supported">14.1 Check PSAM support</string>
+    <string name="ps_set_para">14.4 Set card parameters</string>
+    <string name="ps_open">14.2 Open card (5V)</string>
+    <string name="ps_select_pse">14.3 Send SELECT PSE</string>
+    <string name="ps_select_pse_new">14.3 Send SELECT PSE (commandNew)</string>
+    <string name="ps_close">14.5 Close card</string>
+
+    <!-- 15. GlowEdge -->
+    <string name="ge_connect">15.1 Connect</string>
+    <string name="ge_get_config">15.2 Get current configuration</string>
+    <string name="ge_is_rgb">15.3 Is RGB light strip</string>
+    <string name="ge_is_kc">15.3 Is controlled by KiwiCloud</string>
+    <string name="ge_protocol">15.3 Protocol information</string>
+    <string name="ge_power_on">15.4 Light strip on</string>
+    <string name="ge_power_off">15.4 Light strip off</string>
+    <string name="ge_brightness" formatted="false">15.5 Brightness: 60%</string>
+    <string name="ge_standby">15.6 Standby effect: breath</string>
+    <string name="ge_sleep">15.7 Sleep timer: 60 seconds</string>
+    <string name="ge_notification">15.8 Notification effect: flash</string>
+    <string name="ge_whitelist_set">15.9 Whitelist this app</string>
+    <string name="ge_whitelist_get">15.9 Get whitelist</string>
+    <string name="ge_whitelist_clear">15.9 Clear whitelist</string>
+    <string name="ge_custom_color">15.10 Custom color: blue</string>
+    <string name="ge_preset_color">15.10 Preset color: preset_0</string>
+    <string name="ge_disconnect">15.1 Disconnect</string>
+    <string name="ge_not_rgb">This light strip is not RGB, so the color cannot be changed.</string>
+</resources>

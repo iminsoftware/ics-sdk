@@ -1,7 +1,7 @@
 # iCS SDK 接入文档
 
 > 适用版本：iCS SDK 1.0.x  
-> 最低系统版本：Android 5.0（API 21）  
+> 最低系统版本：Android 13（API 33）  
 > 更新日期：2026-11-26
 
 [English](iCS-SDK-Guide-en.md)
@@ -24,7 +24,6 @@
 | 状态指示灯 | `ICS.light()` | `connect`、`turnOnGreen`、`turnOnRed`、`turnOff`、`close` | 13 |
 | PSAM | `ICS.psam()` | `open`、`command`、`close` | 14 |
 | GlowEdge 灯带 | `ICS.glowEdge()` | `connect`、`setBrightness`、`setCustomColor` 等 | 15 |
-| 配置状态查询 | `ICS.config()` | `getConfigStatus`、`getIcsVersion` 等 | 16 |
 
 ## 2. 集成 SDK
 
@@ -62,7 +61,7 @@ dependencies {
 | 方法 | `fun init(context: Context, config: IcsConfig = IcsConfig.Builder().build(), callback: IcsInitCallback? = null)` |
 | 功能 | 连接设备服务，初始化所有功能接口。建议在 `Application.onCreate()` 中调用。 |
 | 参数 | `context`：Context，SDK 内部使用 `applicationContext`<br>`config`：初始化配置，见 3.2，可不传<br>`callback`：初始化结果回调，可不传 |
-| 返回参数 | 无返回值。结果通过 `IcsInitCallback` 在主线程回调：<br>`onConnected()`：服务连接成功，可以调用设备功能<br>`onDisconnected()`：服务断开，此时调用接口会返回 `1002`<br>`onFailed(code, message)`：初始化失败，`code` 见 4.3 |
+| 返回参数 | 无返回值。结果通过 `IcsInitCallback` 在主线程回调：<br>`onConnected()`：服务连接成功，可以调用设备功能<br>`onDisconnected()`：服务断开，此时调用接口会返回 `1002`<br>`onFailed(code, message)`：初始化失败，`code` 见 4.2 |
 | 异常 | 开启版本检查时，版本或所需功能不满足会抛出 `IcsNegotiationException`（`1010` / `1011`） |
 
 示例：
@@ -148,7 +147,7 @@ ICS.release()
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `code` | int | 结果码，`0` 表示成功，其他值见 4.3。 |
+| `code` | int | 结果码，`0` 表示成功，其他值见 4.2。 |
 | `message` | String | 结果说明，仅供日志排查使用。 |
 | `data` | Object / Array / String / null | 返回数据。各方法的 `data` 内容见对应方法的「返回参数」。 |
 
@@ -170,28 +169,7 @@ val callback = object : IIcsCallback.Stub() {
 }
 ```
 
-### 4.2 `IcsCallback<T>` 与 `IcsResult<T>`
-
-配置状态查询接口使用强类型回调 `IcsCallback<T>`，在主线程回调 `IcsResult<T>`：
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `isSuccess` | Boolean | 是否成功。 |
-| `code` | Int | 结果码，`0` 表示成功。 |
-| `message` | String | 结果说明。 |
-| `data` | T? | 返回数据，失败时为 `null`。 |
-
-```kotlin
-ICS.config().getIcsVersion { result ->
-    if (result.isSuccess) {
-        val version = result.data
-    } else {
-        val code = result.code
-    }
-}
-```
-
-### 4.3 错误码
+### 4.2 错误码
 
 | code | 常量 | 说明与处理建议 |
 | ---: | --- | --- |
@@ -208,7 +186,6 @@ ICS.config().getIcsVersion { result ->
 | `1010` | `ICS_VERSION_MISMATCH` | SDK 版本低于 `requireMinVersion`。 |
 | `1011` | `ICS_API_UNAVAILABLE` | `requireApis` 中有当前设备不可用的功能。 |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | 调用了预览接口但未开启 `allowPreview`。 |
-| `1101` | `ICS_RUNTIME_UNAVAILABLE` | 配置服务暂不可用。稍后重试。 |
 | `3001` | `ICS_PRINTER_DISCONNECT` | 打印机未连接。 |
 | `3002` | `ICS_PRINTER_UNUSUAL` | 打印机异常。 |
 | `3003` | `ICS_PRINTER_UNCAP` | 打印机开盖。 |
@@ -238,12 +215,12 @@ ICS.config().getIcsVersion { result ->
 
 | 方法 | 说明 |
 | --- | --- |
-| `IcsErrorCode.isRetryable(code: Int): Boolean` | 是否建议重试。`1007`、`1008`、`1101` 返回 `true`。 |
+| `IcsErrorCode.isRetryable(code: Int): Boolean` | 是否建议重试，例如 `1007`、`1008` 返回 `true`。 |
 | `IcsErrorMessages.getMessage(code: Int): String` | 获取错误码的本地化说明。 |
 
 ## 5. 设备信息
 
-设备信息统一通过 `getDeviceInfoAsyn(name, cb)` 查询，`name` 决定返回内容。结果可能随机型和系统版本不同，应用应兼容字段缺失或空值。返回对象的字段说明见第 18 节。
+设备信息统一通过 `getDeviceInfoAsyn(name, cb)` 查询，`name` 决定返回内容。结果可能随机型和系统版本不同，应用应兼容字段缺失或空值。返回对象的字段说明见第 17 节。
 
 ### 5.1 获取设备型号
 
@@ -320,7 +297,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_GET_DUALSCREEN", object : IIcsCallbac
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取每块屏幕的尺寸、分辨率和刷新率 |
 | 参数 | `name`：`DEVICE_INFO_DISPLAY_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Array，每个元素为一块屏幕，字段见 18.1 `DisplayInfo` |
+| 返回参数 | `data`：Array，每个元素为一块屏幕，字段见 17.1 `DisplayInfo` |
 
 示例：
 
@@ -341,7 +318,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_DISPLAY_INFO", object : IIcsCallback.
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取内存与内部存储的总量和可用量 |
 | 参数 | `name`：`DEVICE_INFO_MEMORY_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.2 `MemoryInfo` |
+| 返回参数 | `data`：Object，字段见 17.2 `MemoryInfo` |
 
 示例：
 
@@ -356,7 +333,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_MEMORY_INFO", callback)
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取内存使用详情 |
 | 参数 | `name`：`DEVICE_INFO_MEMORY_DETIAL_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.3 `MemoryDetail` |
+| 返回参数 | `data`：Object，字段见 17.3 `MemoryDetail` |
 
 示例：
 
@@ -371,7 +348,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_MEMORY_DETIAL_INFO", callback)
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取存储容量、使用情况和存储卷信息 |
 | 参数 | `name`：`DEVICE_INFO_STORAGE_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.4 `StorageDetail` |
+| 返回参数 | `data`：Object，字段见 17.4 `StorageDetail` |
 
 示例：
 
@@ -386,7 +363,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_STORAGE_INFO", callback)
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取 CPU 架构、核心数和各核心运行频率 |
 | 参数 | `name`：`DEVICE_INFO_CPU_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.5 `CPUDetail` |
+| 返回参数 | `data`：Object，字段见 17.5 `CPUDetail` |
 
 示例：
 
@@ -401,7 +378,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_CPU_INFO", callback)
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取电池状态、电量和健康度 |
 | 参数 | `name`：`DEVICE_INFO_BATTERY_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.6 `BatteryDetail`。无电池的桌面机型不返回 `batteryLevel` 字段 |
+| 返回参数 | `data`：Object，字段见 17.6 `BatteryDetail`。无电池的桌面机型不返回 `batteryLevel` 字段 |
 
 示例：
 
@@ -416,7 +393,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_BATTERY_INFO", callback)
 | 方法 | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | 功能 | 获取 Android 版本、安全补丁、内核版本等软件信息 |
 | 参数 | `name`：`DEVICE_INFO_SW_INFO`<br>`cb`：结果回调 |
-| 返回参数 | `data`：Object，字段见 18.7 `SoftwareInfo` |
+| 返回参数 | `data`：Object，字段见 17.7 `SoftwareInfo` |
 
 示例：
 
@@ -552,7 +529,7 @@ ICS.admin().setVolume(AudioManager.STREAM_MUSIC, 8, callback)
 
 小票打印接口通过 `ICS.printer().lineApi()` 获取。典型流程：`initLine()` → 多次 `printText()` / `printBarCode()` / `printQrCode()` 等 → `printAndFeedPaper()` 走纸 → `autoOut()` 切纸。
 
-打印类接口执行后，按打印机实时状态返回 `code`：`0` 表示正常，`3003` 开盖、`3007` 缺纸等见 4.3。各样式类的字段见第 19 节。
+打印类接口执行后，按打印机实时状态返回 `code`：`0` 表示正常，`3003` 开盖、`3007` 缺纸等见 4.2。各样式类的字段见第 18 节。
 
 ### 7.1 初始化打印样式
 
@@ -560,7 +537,7 @@ ICS.admin().setVolume(AudioManager.STREAM_MUSIC, 8, callback)
 | --- | --- |
 | 方法 | `fun initLine(style: BaseStyle, cb: IIcsCallback)` |
 | 功能 | 清除上一次的样式设置并应用基础样式。每张小票开始前调用。 |
-| 参数 | `style`：`BaseStyle`，基础宽度、高度、对齐和左边距，见 19.1<br>`cb`：结果回调 |
+| 参数 | `style`：`BaseStyle`，基础宽度、高度、对齐和左边距，见 18.1<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -576,7 +553,7 @@ line.initLine(BaseStyle(align = Align.CENTER), callback)
 | --- | --- |
 | 方法 | `fun printText(text: String, style: TextStyle, cb: IIcsCallback)` |
 | 功能 | 打印一段文本并换行 |
-| 参数 | `text`：String，文本内容，末尾自动换行<br>`style`：`TextStyle`，字号、加粗、对齐等，见 19.2<br>`cb`：结果回调 |
+| 参数 | `text`：String，文本内容，末尾自动换行<br>`style`：`TextStyle`，字号、加粗、对齐等，见 18.2<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功，其他值为打印机状态码 |
 
 示例：
@@ -595,7 +572,7 @@ line.printText(
 | --- | --- |
 | 方法 | `fun addText(text: String, style: TextStyle, cb: IIcsCallback)` |
 | 功能 | 在当前行追加文本，不换行。用于同一行拼接多段不同样式的文本。 |
-| 参数 | `text`：String，文本内容<br>`style`：`TextStyle`，见 19.2<br>`cb`：结果回调 |
+| 参数 | `text`：String，文本内容<br>`style`：`TextStyle`，见 18.2<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -631,7 +608,7 @@ line.printTexts(
 | --- | --- |
 | 方法 | `fun printBarCode(code: String, style: BarcodeStyle, cb: IIcsCallback)` |
 | 功能 | 打印一维条码 |
-| 参数 | `code`：String，条码内容，需符合所选码制的编码规则<br>`style`：`BarcodeStyle`，码制、模块宽度、高度、可读字符位置，见 19.3<br>`cb`：结果回调 |
+| 参数 | `code`：String，条码内容，需符合所选码制的编码规则<br>`style`：`BarcodeStyle`，码制、模块宽度、高度、可读字符位置，见 18.3<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -650,7 +627,7 @@ line.printBarCode(
 | --- | --- |
 | 方法 | `fun printQrCode(code: String, style: QrStyle, cb: IIcsCallback)` |
 | 功能 | 打印 QR 码。`style.symbology` 被忽略，固定为 QR。 |
-| 参数 | `code`：String，二维码内容，例如 URL<br>`style`：`QrStyle`，常用 `dot`、`errorLevel`、`align`，见 19.4<br>`cb`：结果回调 |
+| 参数 | `code`：String，二维码内容，例如 URL<br>`style`：`QrStyle`，常用 `dot`、`errorLevel`、`align`，见 18.4<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -665,7 +642,7 @@ line.printQrCode("https://www.imin.sg", QrStyle(dot = 6, align = Align.CENTER), 
 | --- | --- |
 | 方法 | `fun print2DCode(data: String, style: QrStyle, cb: IIcsCallback)` |
 | 功能 | 打印 QR、PDF417、DataMatrix、Aztec 或 MaxiCode |
-| 参数 | `data`：String，二维码内容<br>`style`：`QrStyle`，用 `symbology` 指定码制（`TwoDSymbology.QR` / `PDF417` / `DATA_MATRIX` / `AZTEC` / `MAXI_CODE`），其余字段按码制取用，见 19.4<br>`cb`：结果回调 |
+| 参数 | `data`：String，二维码内容<br>`style`：`QrStyle`，用 `symbology` 指定码制（`TwoDSymbology.QR` / `PDF417` / `DATA_MATRIX` / `AZTEC` / `MAXI_CODE`），其余字段按码制取用，见 18.4<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -680,7 +657,7 @@ line.print2DCode("iMin", QrStyle(symbology = TwoDSymbology.PDF417, columns = 4),
 | --- | --- |
 | 方法 | `fun printDoubleQR(qr1Data: String, qr2Data: String, style: DoubleQrStyle, cb: IIcsCallback)` |
 | 功能 | 在同一行左右并排打印两个 QR 码 |
-| 参数 | `qr1Data`：左侧二维码内容<br>`qr2Data`：右侧二维码内容<br>`style`：`DoubleQrStyle`，尺寸、左边距、纠错等级、版本，见 19.5<br>`cb`：结果回调 |
+| 参数 | `qr1Data`：左侧二维码内容<br>`qr2Data`：右侧二维码内容<br>`style`：`DoubleQrStyle`，尺寸、左边距、纠错等级、版本，见 18.5<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -695,7 +672,7 @@ line.printDoubleQR("https://a.example", "https://b.example", DoubleQrStyle(size 
 | --- | --- |
 | 方法 | `fun printBitmap(bitmap: Bitmap, style: BitmapStyle, cb: IIcsCallback)` |
 | 功能 | 打印一张图片 |
-| 参数 | `bitmap`：Bitmap，宽度不要超过纸宽（58 mm 约 384 点，80 mm 约 576 点）<br>`style`：`BitmapStyle`，黑白转换算法、阈值、对齐、缩放，见 19.6<br>`cb`：结果回调 |
+| 参数 | `bitmap`：Bitmap，宽度不要超过纸宽（58 mm 约 384 点，80 mm 约 576 点）<br>`style`：`BitmapStyle`，黑白转换算法、阈值、对齐、缩放，见 18.6<br>`cb`：结果回调 |
 | 返回参数 | `code=0` 表示成功 |
 
 示例：
@@ -826,7 +803,7 @@ line.enableTransMode(false, callback)
 3. 调用一个或多个 `render*()` 添加内容。
 4. 调用 `printCanvas()` 打印。
 
-坐标和尺寸单位为点，应符合标签纸的打印宽度。样式类字段见 19.7。
+坐标和尺寸单位为点，应符合标签纸的打印宽度。样式类字段见 18.7。
 
 ### 8.1 初始化画布
 
@@ -1532,7 +1509,7 @@ ICS.psam().close(PsamApi.NORMAL_SLOT, callback)
 
 ## 15. GlowEdge 灯带
 
-GlowEdge 接口通过 `ICS.glowEdge()` 获取，适用于 Android 11 及以上且带灯带的设备，低于 Android 11 返回 `1001`。必须在 `connect()` 返回成功后才能查询或设置；未连接时返回 `8004`。
+GlowEdge 接口通过 `ICS.glowEdge()` 获取，适用于带灯带的设备。必须在 `connect()` 返回成功后才能查询或设置；未连接时返回 `8004`。
 
 如果设置接口返回 `8003`，表示当前设置由设备管理平台控制，应用不应继续重复设置。
 
@@ -1704,90 +1681,7 @@ ICS.glowEdge().setCustomColor(16, 128, 255, callback)
 ICS.glowEdge().setColorSource("custom", callback)
 ```
 
-## 16. 配置状态查询
-
-配置状态接口通过 `ICS.config()` 获取，使用强类型回调 `IcsCallback<T>`（见 4.2），在主线程回调。
-
-### 16.1 查询配置服务状态
-
-| 属性 | 说明 |
-| --- | --- |
-| 方法 | `fun getConfigStatus(cb: IcsCallback<RuntimeStatus>)` |
-| 功能 | 查询设备配置服务的运行状态 |
-| 参数 | `cb`：结果回调 |
-| 返回参数 | `data`：`RuntimeStatus`<br>`NOT_INSTALLED`：配置服务未安装或未运行<br>`IDLE`：空闲<br>`PULLING`：下载配置中<br>`VERIFYING`：验签中<br>`VALIDATING`：校验中<br>`EXECUTING`：执行中<br>`REPORTING`：上报中<br>`ERROR`：异常 |
-
-示例：
-
-```kotlin
-ICS.config().getConfigStatus { result ->
-    val status = result.data
-}
-```
-
-### 16.2 查询当前配置版本
-
-| 属性 | 说明 |
-| --- | --- |
-| 方法 | `fun getCurrentConfigVersion(cb: IcsCallback<ConfigVersionInfo>)` |
-| 功能 | 查询设备上最近一次执行成功的配置包版本 |
-| 参数 | `cb`：结果回调 |
-| 返回参数 | `data`：`ConfigVersionInfo`<br>`configVersion`：Int，配置包版本号<br>`configId`：String，配置包 ID |
-
-示例：
-
-```kotlin
-ICS.config().getCurrentConfigVersion { result -> }
-```
-
-### 16.3 查询版本号
-
-| 属性 | 说明 |
-| --- | --- |
-| 方法 | `fun getSchemaVersion(cb: IcsCallback<String>)`<br>`fun getIcpRuntimeVersion(cb: IcsCallback<String>)`<br>`fun getIcsVersion(cb: IcsCallback<String>)` |
-| 功能 | `getSchemaVersion`：配置格式版本，例如 `2.2`<br>`getIcpRuntimeVersion`：配置服务版本<br>`getIcsVersion`：iCS SDK 版本 |
-| 参数 | `cb`：结果回调 |
-| 返回参数 | `data`：String，版本号 |
-
-示例：
-
-```kotlin
-ICS.config().getIcsVersion { result ->
-    val version = result.data
-}
-```
-
-### 16.4 查询最近一次配置结果
-
-| 属性 | 说明 |
-| --- | --- |
-| 方法 | `fun getLastExecutionResult(cb: IcsCallback<ExecutionSummary>)` |
-| 功能 | 查询最近一次配置包的执行结果 |
-| 参数 | `cb`：结果回调 |
-| 返回参数 | `data`：`ExecutionSummary`<br>`configId`：配置包 ID<br>`configVersion`：配置包版本号<br>`overallResult`：整体结果<br>`totalFields`：配置项总数<br>`successCount`：成功数<br>`failCount`：失败数<br>`skipCount`：跳过数<br>`timestamp`：执行时间戳 |
-
-示例：
-
-```kotlin
-ICS.config().getLastExecutionResult { result -> }
-```
-
-### 16.5 查询待上报结果数量
-
-| 属性 | 说明 |
-| --- | --- |
-| 方法 | `fun getPendingReportCount(cb: IcsCallback<Int>)` |
-| 功能 | 查询尚未上报到平台的配置执行记录数量 |
-| 参数 | `cb`：结果回调 |
-| 返回参数 | `data`：Int，待上报数量 |
-
-示例：
-
-```kotlin
-ICS.config().getPendingReportCount { result -> }
-```
-
-## 17. 资源释放与接入检查
+## 16. 资源释放与接入检查
 
 | 功能 | 释放操作 |
 | --- | --- |
@@ -1810,9 +1704,9 @@ ICS.config().getPendingReportCount { result -> }
 - [ ] 页面结束时注销电子秤监听，关闭指示灯、PSAM 和 GlowEdge 连接。
 - [ ] 日志中不记录卡片数据、支付数据或其他敏感内容。
 
-## 18. 设备信息返回数据参考
+## 17. 设备信息返回数据参考
 
-### 18.1 `DisplayInfo`
+### 17.1 `DisplayInfo`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1824,7 +1718,7 @@ ICS.config().getPendingReportCount { result -> }
 | `density` | Float | 屏幕密度，单位为 dpi。 |
 | `refreshRate` | Float | 刷新率，单位为帧每秒。 |
 
-### 18.2 `MemoryInfo`
+### 17.2 `MemoryInfo`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1833,7 +1727,7 @@ ICS.config().getPendingReportCount { result -> }
 | `totalInternalStorage` | String | 内部存储总量，单位为字节。 |
 | `availablestorage` | String | 可用内部存储，单位为字节。 |
 
-### 18.3 `MemoryDetail`
+### 17.3 `MemoryDetail`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1849,7 +1743,7 @@ ICS.config().getPendingReportCount { result -> }
 | `swapFree` | String | 交换区空闲量。 |
 | `swap` | String | 交换区使用量。 |
 
-### 18.4 `StorageDetail`
+### 17.4 `StorageDetail`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1859,7 +1753,7 @@ ICS.config().getPendingReportCount { result -> }
 | `disks` | Array | 磁盘列表，每项含 `diskId`、`size`、`label`、`sysPath`。 |
 | `volumes` | Array | 存储卷列表，每项含 `id`、`type`、`state`、`fsType`、`fsUuid`、`path`。 |
 
-### 18.5 `CPUDetail`
+### 17.5 `CPUDetail`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1873,7 +1767,7 @@ ICS.config().getPendingReportCount { result -> }
 | `cpuTemperatureAlert` | Double | CPU 温度告警阈值。 |
 | `cpu` | Array | 各核心信息，每项含：`online` 是否在线、`frequency` 当前频率、`minfreq` 最低频率、`maxfreq` 最高频率、`frequencyList` 可用频率、`mode` 调频模式、`modeList` 可用调频模式。 |
 
-### 18.6 `BatteryDetail`
+### 17.6 `BatteryDetail`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1890,7 +1784,7 @@ ICS.config().getPendingReportCount { result -> }
 | `serialNumber` | String | 电池序列号。 |
 | `batteryPartNumber` | String | 电池料号。 |
 
-### 18.7 `SoftwareInfo`
+### 17.7 `SoftwareInfo`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1908,11 +1802,11 @@ ICS.config().getPendingReportCount { result -> }
 | `icpversion` | String | 配置服务版本。 |
 | `systemUpdateInfo` | Object | 系统更新信息：`updateStatus` 更新状态、`updateReceivedTime` 首次收到更新的时间。 |
 
-## 19. 打印样式参数参考
+## 18. 打印样式参数参考
 
 所有样式字段都有默认值，只需设置要修改的字段。每次打印按样式完整设置一次，不会沿用上次调用的样式。
 
-### 19.1 `BaseStyle`
+### 18.1 `BaseStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1921,7 +1815,7 @@ ICS.config().getPendingReportCount { result -> }
 | `align` | `Align` | `LEFT` | 对齐方式：`LEFT`、`CENTER`、`RIGHT`。 |
 | `posX` | Int | `0` | 左侧起始偏移（点）。 |
 
-### 19.2 `TextStyle`
+### 18.2 `TextStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1937,7 +1831,7 @@ ICS.config().getPendingReportCount { result -> }
 | `posX` | Int | `0` | 左侧起始偏移（点）。 |
 | `align` | `Align` | `LEFT` | 对齐方式。 |
 
-### 19.3 `BarcodeStyle`
+### 18.3 `BarcodeStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1949,7 +1843,7 @@ ICS.config().getPendingReportCount { result -> }
 | `width` | Int | `0` | 条码区域宽度，`0` 表示自适应。 |
 | `height` | Int | `0` | 条码区域高度，`0` 表示自适应。 |
 
-### 19.4 `QrStyle`
+### 18.4 `QrStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1965,7 +1859,7 @@ ICS.config().getPendingReportCount { result -> }
 | `modeType` | Int | `0` | 模式，Aztec 和 MaxiCode 使用。 |
 | `dataLayers` | Int | `0` | 数据层数，Aztec 使用。 |
 
-### 19.5 `DoubleQrStyle`
+### 18.5 `DoubleQrStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1974,7 +1868,7 @@ ICS.config().getPendingReportCount { result -> }
 | `qr1Level` / `qr2Level` | Int | `0` | 左侧 / 右侧二维码的纠错等级。 |
 | `qr1Version` / `qr2Version` | Int | `0` | 左侧 / 右侧二维码的版本，`0` 表示自动。 |
 
-### 19.6 `BitmapStyle`
+### 18.6 `BitmapStyle`
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -1984,7 +1878,7 @@ ICS.config().getPendingReportCount { result -> }
 | `width` | Int | `0` | 打印宽度，`0` 表示原图宽度。 |
 | `height` | Int | `0` | 打印高度，`0` 表示按宽度等比缩放。 |
 
-### 19.7 标签样式
+### 18.7 标签样式
 
 | 样式 | 字段与默认值 |
 | --- | --- |

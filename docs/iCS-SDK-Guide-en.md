@@ -1,7 +1,7 @@
 # iCS SDK Integration Guide
 
 > Applies to: iCS SDK 1.0.x  
-> Minimum OS: Android 5.0 (API 21)  
+> Minimum OS: Android 13 (API 33)  
 > Last updated: 2026-11-26
 
 [中文](iCS-SDK-Guide.md)
@@ -24,7 +24,6 @@ Apps access every feature through `ICS`. Supported features vary by device, so c
 | Status indicator light | `ICS.light()` | `connect`, `turnOnGreen`, `turnOnRed`, `turnOff`, `close` | 13 |
 | PSAM | `ICS.psam()` | `open`, `command`, `close` | 14 |
 | GlowEdge light strip | `ICS.glowEdge()` | `connect`, `setBrightness`, `setCustomColor`, etc. | 15 |
-| Configuration status | `ICS.config()` | `getConfigStatus`, `getIcsVersion`, etc. | 16 |
 
 ## 2. Add the SDK
 
@@ -62,7 +61,7 @@ The published coordinates and file name may differ by release.
 | Method | `fun init(context: Context, config: IcsConfig = IcsConfig.Builder().build(), callback: IcsInitCallback? = null)` |
 | Function | Connects to the device service and initializes all feature APIs. Call it in `Application.onCreate()`. |
 | Parameter | `context`: Context. The SDK uses its `applicationContext`<br>`config`: initialization options, see 3.2. Optional<br>`callback`: initialization result callback. Optional |
-| Return Parameter | No return value. `IcsInitCallback` reports the result on the main thread:<br>`onConnected()`: the service is connected and device features are ready<br>`onDisconnected()`: the service disconnected; calls now return `1002`<br>`onFailed(code, message)`: initialization failed, see 4.3 for `code` |
+| Return Parameter | No return value. `IcsInitCallback` reports the result on the main thread:<br>`onConnected()`: the service is connected and device features are ready<br>`onDisconnected()`: the service disconnected; calls now return `1002`<br>`onFailed(code, message)`: initialization failed, see 4.2 for `code` |
 | Exception | When the version check is on, `IcsNegotiationException` is thrown if the version or required APIs are not satisfied (`1010` / `1011`) |
 
 Example:
@@ -148,7 +147,7 @@ Printing, scanner, device information and settings, cash drawer, indicator light
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `code` | int | Result code. `0` means success; see 4.3 for other values. |
+| `code` | int | Result code. `0` means success; see 4.2 for other values. |
 | `message` | String | Result description, for logs only. |
 | `data` | Object / Array / String / null | Returned data. See each method's "Return Parameter" for its `data`. |
 
@@ -170,28 +169,7 @@ val callback = object : IIcsCallback.Stub() {
 }
 ```
 
-### 4.2 `IcsCallback<T>` and `IcsResult<T>`
-
-Configuration status APIs use the typed callback `IcsCallback<T>`, which delivers an `IcsResult<T>` on the main thread:
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `isSuccess` | Boolean | Whether the call succeeded. |
-| `code` | Int | Result code. `0` means success. |
-| `message` | String | Result description. |
-| `data` | T? | Returned data. `null` on failure. |
-
-```kotlin
-ICS.config().getIcsVersion { result ->
-    if (result.isSuccess) {
-        val version = result.data
-    } else {
-        val code = result.code
-    }
-}
-```
-
-### 4.3 Error Codes
+### 4.2 Error Codes
 
 | code | Constant | Meaning and recommended action |
 | ---: | --- | --- |
@@ -208,7 +186,6 @@ ICS.config().getIcsVersion { result ->
 | `1010` | `ICS_VERSION_MISMATCH` | The SDK version is lower than `requireMinVersion`. |
 | `1011` | `ICS_API_UNAVAILABLE` | An API in `requireApis` is not available on this device. |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | A preview API was called without `allowPreview`. |
-| `1101` | `ICS_RUNTIME_UNAVAILABLE` | The configuration service is temporarily unavailable. Retry later. |
 | `3001` | `ICS_PRINTER_DISCONNECT` | Printer not connected. |
 | `3002` | `ICS_PRINTER_UNUSUAL` | Printer error. |
 | `3003` | `ICS_PRINTER_UNCAP` | Printer cover open. |
@@ -238,12 +215,12 @@ Helper methods:
 
 | Method | Description |
 | --- | --- |
-| `IcsErrorCode.isRetryable(code: Int): Boolean` | Whether a retry is recommended. Returns `true` for `1007`, `1008` and `1101`. |
+| `IcsErrorCode.isRetryable(code: Int): Boolean` | Whether a retry is recommended, for example `true` for `1007` and `1008`. |
 | `IcsErrorMessages.getMessage(code: Int): String` | Returns a localized description of the error code. |
 
 ## 5. Device Information
 
-All device information is queried with `getDeviceInfoAsyn(name, cb)`. `name` decides what is returned. Results may vary by model and OS version, so handle missing or empty fields. Field descriptions of returned objects are in Section 18.
+All device information is queried with `getDeviceInfoAsyn(name, cb)`. `name` decides what is returned. Results may vary by model and OS version, so handle missing or empty fields. Field descriptions of returned objects are in Section 17.
 
 ### 5.1 Get Device Model
 
@@ -320,7 +297,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_GET_DUALSCREEN", object : IIcsCallbac
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets the size, resolution and refresh rate of each screen |
 | Parameter | `name`: `DEVICE_INFO_DISPLAY_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Array, one element per screen. Fields are in 18.1 `DisplayInfo` |
+| Return Parameter | `data`: Array, one element per screen. Fields are in 17.1 `DisplayInfo` |
 
 Example:
 
@@ -341,7 +318,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_DISPLAY_INFO", object : IIcsCallback.
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets total and available memory and internal storage |
 | Parameter | `name`: `DEVICE_INFO_MEMORY_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.2 `MemoryInfo` |
+| Return Parameter | `data`: Object. Fields are in 17.2 `MemoryInfo` |
 
 Example:
 
@@ -356,7 +333,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_MEMORY_INFO", callback)
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets memory usage details |
 | Parameter | `name`: `DEVICE_INFO_MEMORY_DETIAL_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.3 `MemoryDetail` |
+| Return Parameter | `data`: Object. Fields are in 17.3 `MemoryDetail` |
 
 Example:
 
@@ -371,7 +348,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_MEMORY_DETIAL_INFO", callback)
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets storage capacity, usage and volume information |
 | Parameter | `name`: `DEVICE_INFO_STORAGE_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.4 `StorageDetail` |
+| Return Parameter | `data`: Object. Fields are in 17.4 `StorageDetail` |
 
 Example:
 
@@ -386,7 +363,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_STORAGE_INFO", callback)
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets CPU architecture, core count and the frequency of each core |
 | Parameter | `name`: `DEVICE_INFO_CPU_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.5 `CPUDetail` |
+| Return Parameter | `data`: Object. Fields are in 17.5 `CPUDetail` |
 
 Example:
 
@@ -401,7 +378,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_CPU_INFO", callback)
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets battery status, level and health |
 | Parameter | `name`: `DEVICE_INFO_BATTERY_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.6 `BatteryDetail`. Desktop models without a battery do not return `batteryLevel` |
+| Return Parameter | `data`: Object. Fields are in 17.6 `BatteryDetail`. Desktop models without a battery do not return `batteryLevel` |
 
 Example:
 
@@ -416,7 +393,7 @@ ICS.admin().getDeviceInfoAsyn("DEVICE_INFO_BATTERY_INFO", callback)
 | Method | `fun getDeviceInfoAsyn(name: String, cb: IIcsCallback)` |
 | Function | Gets software information such as Android version, security patch and kernel version |
 | Parameter | `name`: `DEVICE_INFO_SW_INFO`<br>`cb`: result callback |
-| Return Parameter | `data`: Object. Fields are in 18.7 `SoftwareInfo` |
+| Return Parameter | `data`: Object. Fields are in 17.7 `SoftwareInfo` |
 
 Example:
 
@@ -552,7 +529,7 @@ ICS.admin().setVolume(AudioManager.STREAM_MUSIC, 8, callback)
 
 Receipt printing is available through `ICS.printer().lineApi()`. A typical flow is `initLine()` → several `printText()` / `printBarCode()` / `printQrCode()` calls → `printAndFeedPaper()` to feed paper → `autoOut()` to cut.
 
-After each print call, `code` reflects the live printer status: `0` is normal; `3003` cover open, `3007` out of paper and others are in 4.3. Style class fields are in Section 19.
+After each print call, `code` reflects the live printer status: `0` is normal; `3003` cover open, `3007` out of paper and others are in 4.2. Style class fields are in Section 18.
 
 ### 7.1 Initialize Print Style
 
@@ -560,7 +537,7 @@ After each print call, `code` reflects the live printer status: `0` is normal; `
 | --- | --- |
 | Method | `fun initLine(style: BaseStyle, cb: IIcsCallback)` |
 | Function | Clears the previous style settings and applies the base style. Call it before each receipt. |
-| Parameter | `style`: `BaseStyle`, base width, height, alignment and left offset, see 19.1<br>`cb`: result callback |
+| Parameter | `style`: `BaseStyle`, base width, height, alignment and left offset, see 18.1<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -576,7 +553,7 @@ line.initLine(BaseStyle(align = Align.CENTER), callback)
 | --- | --- |
 | Method | `fun printText(text: String, style: TextStyle, cb: IIcsCallback)` |
 | Function | Prints text and starts a new line |
-| Parameter | `text`: String, text content. A line break is added at the end<br>`style`: `TextStyle`, font size, bold, alignment, etc., see 19.2<br>`cb`: result callback |
+| Parameter | `text`: String, text content. A line break is added at the end<br>`style`: `TextStyle`, font size, bold, alignment, etc., see 18.2<br>`cb`: result callback |
 | Return Parameter | `code=0` means success; other values are printer status codes |
 
 Example:
@@ -595,7 +572,7 @@ line.printText(
 | --- | --- |
 | Method | `fun addText(text: String, style: TextStyle, cb: IIcsCallback)` |
 | Function | Appends text to the current line without a line break. Use it to combine text in different styles on one line. |
-| Parameter | `text`: String, text content<br>`style`: `TextStyle`, see 19.2<br>`cb`: result callback |
+| Parameter | `text`: String, text content<br>`style`: `TextStyle`, see 18.2<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -631,7 +608,7 @@ line.printTexts(
 | --- | --- |
 | Method | `fun printBarCode(code: String, style: BarcodeStyle, cb: IIcsCallback)` |
 | Function | Prints a 1D barcode |
-| Parameter | `code`: String, barcode content. It must follow the rules of the selected symbology<br>`style`: `BarcodeStyle`, symbology, module width, height and readable text position, see 19.3<br>`cb`: result callback |
+| Parameter | `code`: String, barcode content. It must follow the rules of the selected symbology<br>`style`: `BarcodeStyle`, symbology, module width, height and readable text position, see 18.3<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -650,7 +627,7 @@ line.printBarCode(
 | --- | --- |
 | Method | `fun printQrCode(code: String, style: QrStyle, cb: IIcsCallback)` |
 | Function | Prints a QR code. `style.symbology` is ignored and fixed to QR. |
-| Parameter | `code`: String, QR content, for example a URL<br>`style`: `QrStyle`, usually `dot`, `errorLevel` and `align`, see 19.4<br>`cb`: result callback |
+| Parameter | `code`: String, QR content, for example a URL<br>`style`: `QrStyle`, usually `dot`, `errorLevel` and `align`, see 18.4<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -665,7 +642,7 @@ line.printQrCode("https://www.imin.sg", QrStyle(dot = 6, align = Align.CENTER), 
 | --- | --- |
 | Method | `fun print2DCode(data: String, style: QrStyle, cb: IIcsCallback)` |
 | Function | Prints QR, PDF417, DataMatrix, Aztec or MaxiCode |
-| Parameter | `data`: String, code content<br>`style`: `QrStyle`. `symbology` selects the type (`TwoDSymbology.QR` / `PDF417` / `DATA_MATRIX` / `AZTEC` / `MAXI_CODE`); other fields apply by type, see 19.4<br>`cb`: result callback |
+| Parameter | `data`: String, code content<br>`style`: `QrStyle`. `symbology` selects the type (`TwoDSymbology.QR` / `PDF417` / `DATA_MATRIX` / `AZTEC` / `MAXI_CODE`); other fields apply by type, see 18.4<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -680,7 +657,7 @@ line.print2DCode("iMin", QrStyle(symbology = TwoDSymbology.PDF417, columns = 4),
 | --- | --- |
 | Method | `fun printDoubleQR(qr1Data: String, qr2Data: String, style: DoubleQrStyle, cb: IIcsCallback)` |
 | Function | Prints two QR codes side by side on one line |
-| Parameter | `qr1Data`: left QR content<br>`qr2Data`: right QR content<br>`style`: `DoubleQrStyle`, size, left margins, error correction levels and versions, see 19.5<br>`cb`: result callback |
+| Parameter | `qr1Data`: left QR content<br>`qr2Data`: right QR content<br>`style`: `DoubleQrStyle`, size, left margins, error correction levels and versions, see 18.5<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -695,7 +672,7 @@ line.printDoubleQR("https://a.example", "https://b.example", DoubleQrStyle(size 
 | --- | --- |
 | Method | `fun printBitmap(bitmap: Bitmap, style: BitmapStyle, cb: IIcsCallback)` |
 | Function | Prints one image |
-| Parameter | `bitmap`: Bitmap. Keep its width within the paper width (about 384 dots for 58 mm, 576 dots for 80 mm)<br>`style`: `BitmapStyle`, black-and-white conversion, threshold, alignment and scaling, see 19.6<br>`cb`: result callback |
+| Parameter | `bitmap`: Bitmap. Keep its width within the paper width (about 384 dots for 58 mm, 576 dots for 80 mm)<br>`style`: `BitmapStyle`, black-and-white conversion, threshold, alignment and scaling, see 18.6<br>`cb`: result callback |
 | Return Parameter | `code=0` means success |
 
 Example:
@@ -826,7 +803,7 @@ Label printing is available through `ICS.printer().canvasApi()` on devices that 
 3. Call one or more `render*()` methods to add content.
 4. Call `printCanvas()` to print.
 
-Coordinates and sizes are in dots and must fit the print width of the label paper. Style fields are in 19.7.
+Coordinates and sizes are in dots and must fit the print width of the label paper. Style fields are in 18.7.
 
 ### 8.1 Initialize Canvas
 
@@ -1532,7 +1509,7 @@ ICS.psam().close(PsamApi.NORMAL_SLOT, callback)
 
 ## 15. GlowEdge Light Strip
 
-GlowEdge APIs are available through `ICS.glowEdge()` on Android 11 and later devices with a light strip. Below Android 11, calls return `1001`. Queries and settings work only after `connect()` succeeds; otherwise they return `8004`.
+GlowEdge APIs are available through `ICS.glowEdge()` on devices with a light strip. Queries and settings work only after `connect()` succeeds; otherwise they return `8004`.
 
 If a setting returns `8003`, the device management platform controls that setting, and the app should not keep retrying it.
 
@@ -1704,90 +1681,7 @@ ICS.glowEdge().setCustomColor(16, 128, 255, callback)
 ICS.glowEdge().setColorSource("custom", callback)
 ```
 
-## 16. Configuration Status
-
-Configuration status APIs are available through `ICS.config()` and use the typed callback `IcsCallback<T>` (see 4.2) on the main thread.
-
-### 16.1 Get Configuration Service Status
-
-| Property | Description |
-| --- | --- |
-| Method | `fun getConfigStatus(cb: IcsCallback<RuntimeStatus>)` |
-| Function | Gets the running status of the device configuration service |
-| Parameter | `cb`: result callback |
-| Return Parameter | `data`: `RuntimeStatus`<br>`NOT_INSTALLED`: the configuration service is not installed or not running<br>`IDLE`: idle<br>`PULLING`: downloading a configuration<br>`VERIFYING`: verifying the signature<br>`VALIDATING`: validating<br>`EXECUTING`: applying<br>`REPORTING`: reporting<br>`ERROR`: error |
-
-Example:
-
-```kotlin
-ICS.config().getConfigStatus { result ->
-    val status = result.data
-}
-```
-
-### 16.2 Get Current Configuration Version
-
-| Property | Description |
-| --- | --- |
-| Method | `fun getCurrentConfigVersion(cb: IcsCallback<ConfigVersionInfo>)` |
-| Function | Gets the version of the last successfully applied configuration package |
-| Parameter | `cb`: result callback |
-| Return Parameter | `data`: `ConfigVersionInfo`<br>`configVersion`: Int, package version<br>`configId`: String, package ID |
-
-Example:
-
-```kotlin
-ICS.config().getCurrentConfigVersion { result -> }
-```
-
-### 16.3 Get Version Numbers
-
-| Property | Description |
-| --- | --- |
-| Method | `fun getSchemaVersion(cb: IcsCallback<String>)`<br>`fun getIcpRuntimeVersion(cb: IcsCallback<String>)`<br>`fun getIcsVersion(cb: IcsCallback<String>)` |
-| Function | `getSchemaVersion`: configuration schema version, for example `2.2`<br>`getIcpRuntimeVersion`: configuration service version<br>`getIcsVersion`: iCS SDK version |
-| Parameter | `cb`: result callback |
-| Return Parameter | `data`: String, version |
-
-Example:
-
-```kotlin
-ICS.config().getIcsVersion { result ->
-    val version = result.data
-}
-```
-
-### 16.4 Get the Last Configuration Result
-
-| Property | Description |
-| --- | --- |
-| Method | `fun getLastExecutionResult(cb: IcsCallback<ExecutionSummary>)` |
-| Function | Gets the result of the last configuration package |
-| Parameter | `cb`: result callback |
-| Return Parameter | `data`: `ExecutionSummary`<br>`configId`: package ID<br>`configVersion`: package version<br>`overallResult`: overall result<br>`totalFields`: total number of settings<br>`successCount`: succeeded<br>`failCount`: failed<br>`skipCount`: skipped<br>`timestamp`: execution timestamp |
-
-Example:
-
-```kotlin
-ICS.config().getLastExecutionResult { result -> }
-```
-
-### 16.5 Get Pending Report Count
-
-| Property | Description |
-| --- | --- |
-| Method | `fun getPendingReportCount(cb: IcsCallback<Int>)` |
-| Function | Gets the number of configuration results not yet reported to the platform |
-| Parameter | `cb`: result callback |
-| Return Parameter | `data`: Int, pending count |
-
-Example:
-
-```kotlin
-ICS.config().getPendingReportCount { result -> }
-```
-
-## 17. Resource Release and Checklist
+## 16. Resource Release and Checklist
 
 | Feature | Release action |
 | --- | --- |
@@ -1810,9 +1704,9 @@ Checklist:
 - [ ] When a page ends, unregister scale listeners and close the indicator light, PSAM and GlowEdge connections.
 - [ ] Do not log card data, payment data or other sensitive content.
 
-## 18. Device Information Data Reference
+## 17. Device Information Data Reference
 
-### 18.1 `DisplayInfo`
+### 17.1 `DisplayInfo`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1824,7 +1718,7 @@ Checklist:
 | `density` | Float | Density, in dpi. |
 | `refreshRate` | Float | Refresh rate, in frames per second. |
 
-### 18.2 `MemoryInfo`
+### 17.2 `MemoryInfo`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1833,7 +1727,7 @@ Checklist:
 | `totalInternalStorage` | String | Total internal storage, in bytes. |
 | `availablestorage` | String | Available internal storage, in bytes. |
 
-### 18.3 `MemoryDetail`
+### 17.3 `MemoryDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1849,7 +1743,7 @@ Checklist:
 | `swapFree` | String | Free swap. |
 | `swap` | String | Used swap. |
 
-### 18.4 `StorageDetail`
+### 17.4 `StorageDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1859,7 +1753,7 @@ Checklist:
 | `disks` | Array | Disks. Each item has `diskId`, `size`, `label` and `sysPath`. |
 | `volumes` | Array | Storage volumes. Each item has `id`, `type`, `state`, `fsType`, `fsUuid` and `path`. |
 
-### 18.5 `CPUDetail`
+### 17.5 `CPUDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1873,7 +1767,7 @@ Checklist:
 | `cpuTemperatureAlert` | Double | CPU temperature alert threshold. |
 | `cpu` | Array | Per-core information. Each item has `online` whether the core is online, `frequency` current frequency, `minfreq` minimum frequency, `maxfreq` maximum frequency, `frequencyList` available frequencies, `mode` governor and `modeList` available governors. |
 
-### 18.6 `BatteryDetail`
+### 17.6 `BatteryDetail`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1890,7 +1784,7 @@ Checklist:
 | `serialNumber` | String | Battery serial number. |
 | `batteryPartNumber` | String | Battery part number. |
 
-### 18.7 `SoftwareInfo`
+### 17.7 `SoftwareInfo`
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1908,11 +1802,11 @@ Checklist:
 | `icpversion` | String | Configuration service version. |
 | `systemUpdateInfo` | Object | System update information: `updateStatus` update status, `updateReceivedTime` when the update was first received. |
 
-## 19. Print Style Reference
+## 18. Print Style Reference
 
 Every style field has a default value, so set only the fields you want to change. Each print call applies the full style, so it never carries over styles from earlier calls.
 
-### 19.1 `BaseStyle`
+### 18.1 `BaseStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1921,7 +1815,7 @@ Every style field has a default value, so set only the fields you want to change
 | `align` | `Align` | `LEFT` | Alignment: `LEFT`, `CENTER`, `RIGHT`. |
 | `posX` | Int | `0` | Left start offset (dots). |
 
-### 19.2 `TextStyle`
+### 18.2 `TextStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1937,7 +1831,7 @@ Every style field has a default value, so set only the fields you want to change
 | `posX` | Int | `0` | Left start offset (dots). |
 | `align` | `Align` | `LEFT` | Alignment. |
 
-### 19.3 `BarcodeStyle`
+### 18.3 `BarcodeStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1949,7 +1843,7 @@ Every style field has a default value, so set only the fields you want to change
 | `width` | Int | `0` | Barcode area width. `0` fits the content. |
 | `height` | Int | `0` | Barcode area height. `0` fits the content. |
 
-### 19.4 `QrStyle`
+### 18.4 `QrStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1965,7 +1859,7 @@ Every style field has a default value, so set only the fields you want to change
 | `modeType` | Int | `0` | Mode, for Aztec and MaxiCode. |
 | `dataLayers` | Int | `0` | Data layers, for Aztec. |
 
-### 19.5 `DoubleQrStyle`
+### 18.5 `DoubleQrStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1974,7 +1868,7 @@ Every style field has a default value, so set only the fields you want to change
 | `qr1Level` / `qr2Level` | Int | `0` | Error correction level of the left / right QR code. |
 | `qr1Version` / `qr2Version` | Int | `0` | Version of the left / right QR code. `0` is automatic. |
 
-### 19.6 `BitmapStyle`
+### 18.6 `BitmapStyle`
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1984,7 +1878,7 @@ Every style field has a default value, so set only the fields you want to change
 | `width` | Int | `0` | Print width. `0` uses the original width. |
 | `height` | Int | `0` | Print height. `0` scales proportionally to the width. |
 
-### 19.7 Label Styles
+### 18.7 Label Styles
 
 | Style | Fields and defaults |
 | --- | --- |

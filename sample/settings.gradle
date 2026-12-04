@@ -1,0 +1,20 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        // iCS SDK is published on JitPack (Guide §2.1)
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+rootProject.name = "ics-sdk-sample"
+include ':app'

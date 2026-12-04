@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#0F5C9C</color>
+    <color name="brand_primary_dark">#0A416F</color>
+    <color name="brand_secondary">#15803D</color>
+    <color name="hint_background">#FFF3D6</color>
+    <color name="hint_text">#5C4400</color>
+    <color name="status_ok">#15803D</color>
+    <color name="status_warn">#B45309</color>
+    <color name="status_error">#A52A2A</color>
+</resources>

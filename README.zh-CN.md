@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-iCS SDK 为 iMin 设备应用提供统一的设备功能接口，覆盖设备信息、常用设置、小票与标签打印、钱箱、扫码头配置、电子秤、状态指示灯、PSAM、GlowEdge 灯带和配置状态查询。
+iCS SDK 为 iMin 设备应用提供统一的设备功能接口，覆盖设备信息、常用设置、小票与标签打印、钱箱、扫码头配置、电子秤、状态指示灯、PSAM 和 GlowEdge 灯带。
 
 [![](https://jitpack.io/v/iminsoftware/ics-sdk.svg)](https://jitpack.io/#iminsoftware/ics-sdk)
 
@@ -37,7 +37,7 @@ dependencies {
 }
 ```
 
-最低支持 Android 5.0（API 21）。
+最低支持 Android 13（API 33）。
 
 ## 快速开始
 
@@ -73,7 +73,9 @@ ICS.release()
 
 ## 文档
 
-完整接口说明见 [iCS SDK 接入文档](docs/iCS-SDK-Guide.md)。
+完整接口说明见 [iCS SDK 接入文档](docs/iCS-SDK-Guide.md)，各功能的完整调用代码见 [示例工程](sample/)。
+
+如需直接体验，可将预编译的 [示例 APK](sample/ics-sdk-sample-1.0.0.apk) 安装到 iMin 设备上，无需自行编译。
 
 ## 注意事项
 

@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-iCS SDK provides a unified device interface for apps running on iMin devices, covering device information, common settings, receipt and label printing, cash drawer, scanner configuration, electronic scale, status indicator light, PSAM, GlowEdge light strip, and configuration status query.
+iCS SDK provides a unified device interface for apps running on iMin devices, covering device information, common settings, receipt and label printing, cash drawer, scanner configuration, electronic scale, status indicator light, PSAM, and GlowEdge light strip.
 
 [![](https://jitpack.io/v/iminsoftware/ics-sdk.svg)](https://jitpack.io/#iminsoftware/ics-sdk)
 
@@ -37,7 +37,7 @@ dependencies {
 }
 ```
 
-Requires Android 5.0 (API 21) or later.
+Requires Android 13 (API 33) or later.
 
 ## Quick Start
 
@@ -73,7 +73,9 @@ ICS.release()
 
 ## Documentation
 
-See the [iCS SDK Integration Guide](docs/iCS-SDK-Guide-en.md) for the full API reference.
+See the [iCS SDK Integration Guide](docs/iCS-SDK-Guide-en.md) for the full API reference, and the [sample app](sample/) for working code of every feature.
+
+To try the SDK without building anything, install the prebuilt [sample APK](sample/ics-sdk-sample-1.0.0.apk) on an iMin device.
 
 ## Notes
 

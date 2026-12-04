@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iCS SDK 示例</string>
+
+    <!-- 通用 -->
+    <string name="result_title">结果</string>
+    <string name="result_hint">点击上方按钮，结果显示在这里。</string>
+    <string name="clear">清空</string>
+    <string name="error_not_initialized">SDK 未初始化。请返回首页点击「初始化 SDK」。</string>
+
+    <!-- 首页（文档第 3 节） -->
+    <string name="state_connecting">正在连接设备服务…</string>
+    <string name="state_connected">已连接，可以使用设备功能。</string>
+    <string name="state_disconnected">连接已断开，等待设备服务恢复。</string>
+    <string name="state_failed">初始化失败</string>
+    <string name="state_released">SDK 已释放</string>
+    <string name="main_sdk_version">iCS SDK 版本：%1$s</string>
+    <string name="main_init">初始化 SDK</string>
+    <string name="main_release">释放 SDK</string>
+    <string name="main_features">功能（编号对应接入文档章节）</string>
+
+    <!-- 功能标题 -->
+    <string name="feature_device_info">5. 设备信息</string>
+    <string name="feature_device_settings">6. 常用设备设置</string>
+    <string name="feature_receipt_print">7. 小票打印</string>
+    <string name="feature_label_print">8. 标签打印</string>
+    <string name="feature_printer_query">9. 打印机查询与设置</string>
+    <string name="feature_cash_drawer">10. 钱箱</string>
+    <string name="feature_scanner">11. 扫码头配置</string>
+    <string name="feature_scale">12. 电子秤</string>
+    <string name="feature_light">13. 状态指示灯</string>
+    <string name="feature_psam">14. PSAM</string>
+    <string name="feature_glowedge">15. GlowEdge 灯带</string>
+
+    <!-- 5. 设备信息 -->
+    <string name="di_model">5.1 设备型号</string>
+    <string name="di_platform">5.2 硬件平台</string>
+    <string name="di_brand">5.3 设备品牌</string>
+    <string name="di_dual_screen">5.4 是否双屏</string>
+    <string name="di_display">5.5 屏幕信息</string>
+    <string name="di_memory">5.6 内存与存储总量</string>
+    <string name="di_memory_detail">5.7 内存详情</string>
+    <string name="di_storage">5.8 存储详情</string>
+    <string name="di_cpu">5.9 CPU 信息</string>
+    <string name="di_battery">5.10 电池信息</string>
+    <string name="di_software">5.11 软件信息</string>
+
+    <!-- 6. 常用设备设置 -->
+    <string name="settings_hint">以下按钮会修改设备的真实设置。</string>
+    <string name="st_bt_name">6.1 蓝牙名称设为「iMin POS」</string>
+    <string name="st_virtual_bt_name">6.2 虚拟蓝牙名称设为「iMin POS」</string>
+    <string name="st_screen_timeout">6.3 屏幕自动关闭：60 秒</string>
+    <string name="st_brightness">6.4 主屏亮度：128</string>
+    <string name="st_sub_brightness">6.5 副屏亮度：128</string>
+    <string name="st_wifi_on">6.6 打开 Wi-Fi</string>
+    <string name="st_wifi_off">6.6 关闭 Wi-Fi</string>
+    <string name="st_wifi_user">6.6 Wi-Fi 交由用户控制</string>
+    <string name="st_bt_on">6.7 打开蓝牙</string>
+    <string name="st_bt_off">6.7 关闭蓝牙</string>
+    <string name="st_bt_user">6.7 蓝牙交由用户控制</string>
+    <string name="st_volume">6.8 媒体音量：一半</string>
+
+    <!-- 7. 小票打印 -->
+    <string name="rc_sample_receipt">打印一张示例小票</string>
+    <string name="rc_init_line">7.1 初始化打印样式</string>
+    <string name="rc_print_text">7.2 打印文本</string>
+    <string name="rc_add_text">7.3 同行追加文本</string>
+    <string name="rc_print_columns">7.4 打印多列文本</string>
+    <string name="rc_barcode">7.5 打印一维条码</string>
+    <string name="rc_qr_code">7.6 打印 QR 码</string>
+    <string name="rc_pdf417">7.7 打印 PDF417</string>
+    <string name="rc_double_qr">7.8 打印双 QR 码</string>
+    <string name="rc_bitmap">7.9 打印图片</string>
+    <string name="rc_multi_bitmap">7.10 打印多张图片</string>
+    <string name="rc_color_bitmap">7.11 打印彩色图片</string>
+    <string name="rc_divider">7.12 打印分割线</string>
+    <string name="rc_feed">7.13 走纸</string>
+    <string name="rc_line_feed">7.13 走一行</string>
+    <string name="rc_cut">7.14 切纸</string>
+    <string name="rc_partial_cut">7.14 走纸后半切（80 mm）</string>
+    <string name="rc_full_cut">7.14 走纸后全切（80 mm）</string>
+    <string name="rc_retract">7.15 退纸</string>
+    <string name="rc_transaction">7.16 事务打印</string>
+
+    <!-- 8. 标签打印 -->
+    <string name="label_hint">适用于装有标签纸的设备。请先切换到标签模式，用完后切回小票模式。</string>
+    <string name="lb_label_mode">9.4 切换到标签模式</string>
+    <string name="lb_receipt_mode">9.4 切回小票模式</string>
+    <string name="lb_print_sample">8.1–8.7 打印一张示例标签</string>
+
+    <!-- 9. 打印机查询与设置 -->
+    <string name="pq_status">9.1 打印机状态</string>
+    <string name="pq_model">9.2 打印机型号</string>
+    <string name="pq_firmware">9.2 固件版本</string>
+    <string name="pq_paper_type">9.2 纸张规格</string>
+    <string name="pq_print_mode">9.2 打印模式</string>
+    <string name="pq_density">9.2 当前浓度</string>
+    <string name="pq_density_list">9.2 可选浓度</string>
+    <string name="pq_speed_list">9.2 可选速度</string>
+    <string name="pq_print_distance">9.2 已打印距离</string>
+    <string name="pq_cut_times">9.2 切刀次数</string>
+    <string name="pq_models">9.3 打印机型号列表</string>
+    <string name="pq_set_density">9.4 设置浓度（取可选列表中的值）</string>
+    <string name="pq_set_speed">9.4 设置速度：中速</string>
+    <string name="pq_set_encoding">9.4 设置字符编码：UTF-8</string>
+    <string name="pq_density_list_empty">可选浓度列表为空，该打印机不支持调整浓度。</string>
+
+    <!-- 10. 钱箱 -->
+    <string name="cd_supported">10.1 检查是否支持钱箱</string>
+    <string name="cd_open">10.2 打开钱箱</string>
+    <string name="cd_is_open">10.3 查询钱箱状态</string>
+    <string name="cd_voltage">10.4 设置电压档位 2</string>
+    <string name="cd_not_supported">当前设备不支持钱箱。</string>
+
+    <!-- 11. 扫码头配置 -->
+    <string name="scanner_hint">先应用配置，再扫码。结果显示在下方输入框或日志中。</string>
+    <string name="sc_input_hint">扫码到此输入框</string>
+    <string name="sc_apply_config">11.1 应用推荐配置</string>
+    <string name="sc_output_keyboard">11.2 输出方式：模拟键盘</string>
+    <string name="sc_output_fill">11.2 输出方式：直接填充</string>
+    <string name="sc_suffix_enter">11.2 后缀：回车</string>
+    <string name="sc_broadcast_on">11.2 开启结果广播</string>
+    <string name="sc_broadcast_off">11.2 关闭结果广播</string>
+    <string name="sc_broadcast_action">11.2 设置广播 Action</string>
+    <string name="sc_broadcast_extra">11.2 设置广播字段名</string>
+    <string name="sc_sound_on">11.2 开启扫码提示音</string>
+    <string name="sc_sound_off">11.2 关闭扫码提示音</string>
+    <string name="sc_broadcast_result">扫码广播：「%1$s」（%2$d 字节）</string>
+
+    <!-- 12. 电子秤 -->
+    <string name="sl_weight_idle">未称重</string>
+    <string name="sl_weight">净重 %1$d 克 · 皮重 %2$d 克 · %3$s</string>
+    <string name="sl_stable">稳定</string>
+    <string name="sl_unstable">不稳定</string>
+    <string name="sl_overload">电子秤超载</string>
+    <string name="sl_light_weight">重量低于最小称量</string>
+    <string name="sl_start">12.1–12.2 开始称重</string>
+    <string name="sl_stop">12.3 停止称重</string>
+    <string name="sl_tare">12.4 去皮</string>
+    <string name="sl_zero">12.5 置零</string>
+    <string name="sl_digital_tare">12.6 数字去皮：100 克</string>
+    <string name="sl_capacity">12.7 查询量程</string>
+    <string name="sl_firmware">12.7 查询固件版本</string>
+
+    <!-- 13. 状态指示灯 -->
+    <string name="lt_supported">13.1 检查是否支持指示灯</string>
+    <string name="lt_connect">13.2 连接</string>
+    <string name="lt_green">13.3 亮绿灯</string>
+    <string name="lt_red">13.3 亮红灯</string>
+    <string name="lt_off">13.3 关灯</string>
+    <string name="lt_red_led_on">13.4 单独点亮红灯</string>
+    <string name="lt_close">13.5 断开连接</string>
+
+    <!-- 14. PSAM -->
+    <string name="psam_hint">测试前请将 PSAM 卡插入普通卡槽。</string>
+    <string name="ps_supported">14.1 检查是否支持 PSAM</string>
+    <string name="ps_set_para">14.4 设置卡片参数</string>
+    <string name="ps_open">14.2 打开卡片（5V）</string>
+    <string name="ps_select_pse">14.3 发送 SELECT PSE</string>
+    <string name="ps_select_pse_new">14.3 发送 SELECT PSE（commandNew）</string>
+    <string name="ps_close">14.5 关闭卡片</string>
+
+    <!-- 15. GlowEdge 灯带 -->
+    <string name="ge_connect">15.1 连接</string>
+    <string name="ge_get_config">15.2 查询当前配置</string>
+    <string name="ge_is_rgb">15.3 是否为 RGB 灯带</string>
+    <string name="ge_is_kc">15.3 是否受 KiwiCloud 管控</string>
+    <string name="ge_protocol">15.3 协议信息</string>
+    <string name="ge_power_on">15.4 打开灯带</string>
+    <string name="ge_power_off">15.4 关闭灯带</string>
+    <string name="ge_brightness" formatted="false">15.5 亮度：60%</string>
+    <string name="ge_standby">15.6 待机效果：呼吸</string>
+    <string name="ge_sleep">15.7 休眠时间：60 秒</string>
+    <string name="ge_notification">15.8 通知效果：闪烁</string>
+    <string name="ge_whitelist_set">15.9 将本应用加入白名单</string>
+    <string name="ge_whitelist_get">15.9 查询白名单</string>
+    <string name="ge_whitelist_clear">15.9 清空白名单</string>
+    <string name="ge_custom_color">15.10 自定义颜色：蓝色</string>
+    <string name="ge_preset_color">15.10 预设颜色：preset_0</string>
+    <string name="ge_disconnect">15.1 断开连接</string>
+    <string name="ge_not_rgb">该灯带不是 RGB 灯带，无法修改颜色。</string>
+</resources>
