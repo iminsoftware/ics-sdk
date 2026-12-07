@@ -6,6 +6,7 @@
     <string name="result_title">Result</string>
     <string name="result_hint">Tap a button above. Results appear here.</string>
     <string name="clear">Clear</string>
+    <string name="raw_result">Non-standard result (no code field), raw content:</string>
     <string name="error_not_initialized">The SDK is not initialized. Go back and tap Initialize SDK.</string>
 
     <!-- Home (Guide §3) -->

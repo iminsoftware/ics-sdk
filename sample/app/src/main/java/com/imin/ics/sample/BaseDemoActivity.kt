@@ -150,6 +150,12 @@ abstract class BaseDemoActivity : AppCompatActivity() {
             override fun onResult(result: String?) {
                 runOnUiThread {
                     val json = parse(result)
+                    if (json == null) {
+                        // Not the standard envelope (for example a device with an older device service).
+                        // Show the raw result instead of guessing a code.
+                        log("$name → ${getString(R.string.raw_result)}\n${result ?: "null"}")
+                        return@runOnUiThread
+                    }
                     val code = json.optInt("code", IcsErrorCode.ICS_SYSTEM_ERROR)
                     val data = if (json.isNull("data")) null else json.opt("data")
                     if (logSuccess || code != IcsErrorCode.ICS_OK) {
@@ -173,9 +179,10 @@ abstract class BaseDemoActivity : AppCompatActivity() {
         return "$name → $codeText$messageText\ndata=$dataText"
     }
 
-    private fun parse(result: String?): JSONObject = try {
-        JSONTokener(result ?: "{}").nextValue() as? JSONObject ?: JSONObject()
+    /** Returns the result as a JSON object, or null if it is not a {"code":...} envelope. */
+    private fun parse(result: String?): JSONObject? = try {
+        (JSONTokener(result ?: "").nextValue() as? JSONObject)?.takeIf { it.has("code") }
     } catch (e: Exception) {
-        JSONObject().put("code", IcsErrorCode.ICS_PROTOCOL_ERROR).put("message", "Invalid JSON: $result")
+        null
     }
 }

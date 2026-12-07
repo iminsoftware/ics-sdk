@@ -6,6 +6,7 @@
     <string name="result_title">結果</string>
     <string name="result_hint">點擊上方按鈕，結果會顯示在這裡。</string>
     <string name="clear">清除</string>
+    <string name="raw_result">非標準格式結果（無 code 欄位），原始內容：</string>
     <string name="error_not_initialized">SDK 尚未初始化。請返回首頁點擊「初始化 SDK」。</string>
 
     <!-- 首頁（文件第 3 節） -->
