@@ -2,7 +2,7 @@
 
 > 适用版本：iCS SDK 1.0.x  
 > 最低系统版本：Android 13（API 33）  
-> 更新日期：2026-11-26
+> 更新日期：2026-12-09
 
 [English](iCS-SDK-Guide-en.md)
 
@@ -31,26 +31,43 @@
 
 ```groovy
 // settings.gradle
-repositories {
-    mavenCentral()
-    maven { url 'https://jitpack.io' }
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
 }
 
 // app/build.gradle
-implementation 'com.github.iminsoftware:ics-sdk:1.0.0'
+implementation 'com.github.iminsoftware:ics-sdk:1.0.1'
 ```
 
 ### 2.2 使用本地 AAR
 
-将交付的 `icsSdk-release.aar` 放入应用模块的 `libs` 目录：
+将 `releases/1.0.1/ics-sdk-1.0.1.aar` 放入应用模块的 `libs` 目录。本地 AAR 不会自动带入依赖，需要手动声明：
 
 ```groovy
 dependencies {
-    implementation files('libs/icsSdk-release.aar')
+    implementation files('libs/ics-sdk-1.0.1.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.10'
+    runtimeOnly 'com.github.iminsoftware:IminPrinterLibrary:V2.0.0.19'
 }
 ```
 
-发布坐标和文件名以实际交付版本为准。
+### 2.3 与 IminLibs、电子秤 SDK 同时使用
+
+iCS SDK 已内置以下类，用于设备管理和电子秤功能：
+
+| 内置的包 | 来源 |
+| --- | --- |
+| `com.device.manager.server.aidl` | IminLibs（`com.github.iminsoftware:IminDeviceLibrary`）中的设备服务接口 |
+| `com.imin.scalelibrary` | iMin 电子秤 SDK |
+
+如果应用同时依赖 IminLibs 或电子秤 SDK，构建时会报 `Duplicate class` 错误。这些类打包在 iCS SDK 的 AAR 内部，无法通过 Gradle `exclude` 排除。处理方式：
+
+- iCS SDK 已提供设备管理（`ICS.admin()`，第 5、6 节）和电子秤（`ICS.scale()`，第 12 节）功能，迁移到 iCS SDK 后移除 IminLibs 和电子秤 SDK 的依赖。
+- 如果暂时无法移除，请联系 iMin 技术支持。
 
 ## 3. 初始化与释放
 
@@ -186,6 +203,7 @@ val callback = object : IIcsCallback.Stub() {
 | `1010` | `ICS_VERSION_MISMATCH` | SDK 版本低于 `requireMinVersion`。 |
 | `1011` | `ICS_API_UNAVAILABLE` | `requireApis` 中有当前设备不可用的功能。 |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | 调用了预览接口但未开启 `allowPreview`。 |
+| `1101` | `ICS_RUNTIME_UNAVAILABLE` | 设备运行时服务暂不可用。稍后重试。 |
 | `2000` | `ICS_CLEAR_APP_FAIL` | 清除应用数据失败。检查包名是否正确。 |
 | `3001` | `ICS_PRINTER_DISCONNECT` | 打印机未连接。 |
 | `3002` | `ICS_PRINTER_UNUSUAL` | 打印机异常。 |
@@ -216,7 +234,7 @@ val callback = object : IIcsCallback.Stub() {
 
 | 方法 | 说明 |
 | --- | --- |
-| `IcsErrorCode.isRetryable(code: Int): Boolean` | 是否建议重试，例如 `1007`、`1008` 返回 `true`。 |
+| `IcsErrorCode.isRetryable(code: Int): Boolean` | 是否建议重试，`1007`、`1008`、`1101` 返回 `true`。 |
 | `IcsErrorMessages.getMessage(code: Int): String` | 获取错误码的本地化说明。 |
 
 ## 5. 设备信息

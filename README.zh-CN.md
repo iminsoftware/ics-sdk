@@ -33,7 +33,7 @@ dependencyResolutionManagement {
 
 ```groovy
 dependencies {
-    implementation 'com.github.iminsoftware:ics-sdk:1.0.0'
+    implementation 'com.github.iminsoftware:ics-sdk:1.0.1'
 }
 ```
 
@@ -87,4 +87,5 @@ ICS.release()
 
 | 版本 | 日期 | 说明 |
 | --- | --- | --- |
+| 1.0.1 | 2026-12-09 | 在设备服务较旧的设备上，设备信息查询也返回标准的 `{"code","message","data"}` 结果。 |
 | 1.0.0 | 2026-11-26 | 首个正式版本。 |

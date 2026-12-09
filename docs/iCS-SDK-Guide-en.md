@@ -2,7 +2,7 @@
 
 > Applies to: iCS SDK 1.0.x  
 > Minimum OS: Android 13 (API 33)  
-> Last updated: 2026-11-26
+> Last updated: 2026-12-09
 
 [中文](iCS-SDK-Guide.md)
 
@@ -31,26 +31,43 @@ Apps access every feature through `ICS`. Supported features vary by device, so c
 
 ```groovy
 // settings.gradle
-repositories {
-    mavenCentral()
-    maven { url 'https://jitpack.io' }
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
 }
 
 // app/build.gradle
-implementation 'com.github.iminsoftware:ics-sdk:1.0.0'
+implementation 'com.github.iminsoftware:ics-sdk:1.0.1'
 ```
 
 ### 2.2 Local AAR
 
-Put the delivered `icsSdk-release.aar` in the app module's `libs` directory:
+Put `releases/1.0.1/ics-sdk-1.0.1.aar` in the app module's `libs` directory. A local AAR does not bring in its dependencies, so declare them yourself:
 
 ```groovy
 dependencies {
-    implementation files('libs/icsSdk-release.aar')
+    implementation files('libs/ics-sdk-1.0.1.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.10'
+    runtimeOnly 'com.github.iminsoftware:IminPrinterLibrary:V2.0.0.19'
 }
 ```
 
-The published coordinates and file name may differ by release.
+### 2.3 Using IminLibs or the Scale SDK Together
+
+The iCS SDK bundles the following classes for device management and the electronic scale:
+
+| Bundled package | Origin |
+| --- | --- |
+| `com.device.manager.server.aidl` | Device service interface from IminLibs (`com.github.iminsoftware:IminDeviceLibrary`) |
+| `com.imin.scalelibrary` | iMin electronic scale SDK |
+
+If the app also depends on IminLibs or the scale SDK, the build fails with `Duplicate class` errors. These classes are packed inside the iCS SDK AAR, so Gradle `exclude` cannot remove them. To resolve:
+
+- The iCS SDK already provides device management (`ICS.admin()`, Sections 5 and 6) and the electronic scale (`ICS.scale()`, Section 12). Migrate to the iCS SDK and remove the IminLibs and scale SDK dependencies.
+- If you cannot remove them yet, contact iMin technical support.
 
 ## 3. Initialization and Release
 
@@ -186,6 +203,7 @@ val callback = object : IIcsCallback.Stub() {
 | `1010` | `ICS_VERSION_MISMATCH` | The SDK version is lower than `requireMinVersion`. |
 | `1011` | `ICS_API_UNAVAILABLE` | An API in `requireApis` is not available on this device. |
 | `1012` | `ICS_PREVIEW_NOT_ENABLED` | A preview API was called without `allowPreview`. |
+| `1101` | `ICS_RUNTIME_UNAVAILABLE` | The device runtime service is temporarily unavailable. Retry later. |
 | `2000` | `ICS_CLEAR_APP_FAIL` | Clearing app data failed. Check the package name. |
 | `3001` | `ICS_PRINTER_DISCONNECT` | Printer not connected. |
 | `3002` | `ICS_PRINTER_UNUSUAL` | Printer error. |
@@ -216,7 +234,7 @@ Helper methods:
 
 | Method | Description |
 | --- | --- |
-| `IcsErrorCode.isRetryable(code: Int): Boolean` | Whether a retry is recommended, for example `true` for `1007` and `1008`. |
+| `IcsErrorCode.isRetryable(code: Int): Boolean` | Whether a retry is recommended, `true` for `1007`, `1008`, and `1101`. |
 | `IcsErrorMessages.getMessage(code: Int): String` | Returns a localized description of the error code. |
 
 ## 5. Device Information

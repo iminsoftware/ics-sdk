@@ -33,7 +33,7 @@ Add the dependency in your app module's `build.gradle`:
 
 ```groovy
 dependencies {
-    implementation 'com.github.iminsoftware:ics-sdk:1.0.0'
+    implementation 'com.github.iminsoftware:ics-sdk:1.0.1'
 }
 ```
 
@@ -87,4 +87,5 @@ To try the SDK without building anything, install the prebuilt [sample APK](samp
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 1.0.1 | 2026-12-09 | Device information queries now return the standard `{"code","message","data"}` result on devices with an older device service. |
 | 1.0.0 | 2026-11-26 | First stable release. |

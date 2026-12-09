@@ -24,7 +24,7 @@ Requirements: JDK 11 and an Android SDK with API 34.
 
 2. Install `app/build/outputs/apk/debug/app-debug.apk` on an iMin device.
 
-The SDK is pulled from JitPack (`com.github.iminsoftware:ics-sdk:1.0.0`), so the build machine needs network access.
+The SDK is pulled from JitPack (`com.github.iminsoftware:ics-sdk:1.0.1`), so the build machine needs network access.
 
 ## Where to Look
 
