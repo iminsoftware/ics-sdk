@@ -50,7 +50,7 @@ class PsamActivity : BaseDemoActivity() {
 
     override fun onDestroy() {
         // Guide §16: power off the card when the page ends.
-        if (opened) runSafely("close") { psam.close(PsamApi.NORMAL_SLOT, callback("close")) }
+        if (opened) runSafely("close") { psam.close(PsamApi.NORMAL_SLOT, errorsOnly("close")) }
         super.onDestroy()
     }
 

@@ -67,6 +67,9 @@ class SampleApp : Application() {
         } catch (e: IcsNegotiationException) {
             // Thrown when requireMinVersion / requireApis are not satisfied (1010 / 1011).
             updateState(State.FAILED, "code=${e.code}, ${e.message}")
+        } catch (e: Exception) {
+            // Any other init error. Show it instead of crashing the app.
+            updateState(State.FAILED, "${e.javaClass.simpleName}: ${e.message}")
         }
     }
 

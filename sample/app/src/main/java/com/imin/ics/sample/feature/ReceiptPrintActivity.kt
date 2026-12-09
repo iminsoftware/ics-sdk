@@ -173,20 +173,22 @@ class ReceiptPrintActivity : BaseDemoActivity() {
 
     private fun printTransaction() {
         // Commands after enableTransMode(true) are buffered in the printer until printTrans().
-        line.enableTransMode(true, callback("enableTransMode(true)"))
         transModeOn = true
+        line.enableTransMode(true, callback("enableTransMode(true)"))
         line.printText("Transaction #1001", TextStyle(bold = true, align = Align.CENTER), callback("printText"))
         line.printText("Printed in one job", TextStyle(align = Align.CENTER), callback("printText"))
         line.printAndFeedPaper(100, callback("printAndFeedPaper"))
         line.autoOut(callback("autoOut"))
         // code=0 means the whole job finished. Only some firmware reports completion.
         line.printTrans(callback("printTrans"))
+        // printTrans() ends transaction mode, so there is nothing to undo in onDestroy().
+        transModeOn = false
     }
 
     override fun onDestroy() {
         // Guide §16: leave transaction mode before the page closes.
         if (transModeOn) {
-            runSafely("enableTransMode(false)") { line.enableTransMode(false, callback("enableTransMode(false)")) }
+            runSafely("enableTransMode(false)") { line.enableTransMode(false, errorsOnly("enableTransMode(false)")) }
         }
         super.onDestroy()
     }

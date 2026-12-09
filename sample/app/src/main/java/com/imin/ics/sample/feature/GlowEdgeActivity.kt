@@ -63,8 +63,10 @@ class GlowEdgeActivity : BaseDemoActivity() {
         addButton(R.string.ge_custom_color) {
             glowEdge.isRgbLight(callback("isRgbLight") { data ->
                 if ((data as? JSONObject)?.optBoolean("is_rgb_light") == true) {
-                    glowEdge.setCustomColor(16, 128, 255, callback("setCustomColor(16, 128, 255)"))
-                    glowEdge.setColorSource("custom", callback("setColorSource(custom)"))
+                    // Switch the source only after the color is stored, so the strip never shows the old custom color.
+                    glowEdge.setCustomColor(16, 128, 255, callback("setCustomColor(16, 128, 255)") {
+                        glowEdge.setColorSource("custom", callback("setColorSource(custom)"))
+                    })
                 } else {
                     log(getString(R.string.ge_not_rgb))
                 }
@@ -78,7 +80,7 @@ class GlowEdgeActivity : BaseDemoActivity() {
 
     override fun onDestroy() {
         // Guide §16: disconnect when the page ends.
-        if (connected) runSafely("disconnect") { glowEdge.disconnect(callback("disconnect")) }
+        if (connected) runSafely("disconnect") { glowEdge.disconnect(errorsOnly("disconnect")) }
         super.onDestroy()
     }
 }

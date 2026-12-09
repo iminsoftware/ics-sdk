@@ -75,7 +75,7 @@ ICS.release()
 
 See the [iCS SDK Integration Guide](docs/iCS-SDK-Guide-en.md) for the full API reference, and the [sample app](sample/) for working code of every feature.
 
-To try the SDK without building anything, install the prebuilt [sample APK](sample/ics-sdk-sample-1.0.0.apk) on an iMin device.
+To try the SDK without building anything, install the prebuilt [sample APK](sample/ics-sdk-sample-1.0.1.apk) on an iMin device.
 
 ## Notes
 

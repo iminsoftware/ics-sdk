@@ -75,7 +75,7 @@ ICS.release()
 
 完整接口说明见 [iCS SDK 接入文档](docs/iCS-SDK-Guide.md)，各功能的完整调用代码见 [示例工程](sample/)。
 
-如需直接体验，可将预编译的 [示例 APK](sample/ics-sdk-sample-1.0.0.apk) 安装到 iMin 设备上，无需自行编译。
+如需直接体验，可将预编译的 [示例 APK](sample/ics-sdk-sample-1.0.1.apk) 安装到 iMin 设备上，无需自行编译。
 
 ## 注意事项
 

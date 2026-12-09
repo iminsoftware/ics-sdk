@@ -42,6 +42,10 @@ abstract class BaseDemoActivity : AppCompatActivity() {
 
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
 
+    /** Callbacks created by this page. They are detached in onDestroy() so the service cannot keep the page alive. */
+    private val activeCallbacks = mutableListOf<JsonCallback>()
+    private var destroyed = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDemoBinding.inflate(layoutInflater)
@@ -50,6 +54,13 @@ abstract class BaseDemoActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.clearButton.setOnClickListener { binding.logView.text = "" }
         setupDemo()
+    }
+
+    override fun onDestroy() {
+        destroyed = true
+        activeCallbacks.forEach { it.detach() }
+        activeCallbacks.clear()
+        super.onDestroy()
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -145,26 +156,54 @@ abstract class BaseDemoActivity : AppCompatActivity() {
     /** Same as [callback] but only logs failures. Useful for multi-step jobs such as a full receipt. */
     protected fun errorsOnly(name: String): IIcsCallback = jsonCallback(name, logSuccess = false, onSuccess = null)
 
-    private fun jsonCallback(name: String, logSuccess: Boolean, onSuccess: ((Any?) -> Unit)?): IIcsCallback =
-        object : IIcsCallback.Stub() {
-            override fun onResult(result: String?) {
-                runOnUiThread {
-                    val json = parse(result)
-                    if (json == null) {
-                        // Not the standard envelope (for example a device with an older device service).
-                        // Show the raw result instead of guessing a code.
-                        log("$name → ${getString(R.string.raw_result)}\n${result ?: "null"}")
-                        return@runOnUiThread
-                    }
-                    val code = json.optInt("code", IcsErrorCode.ICS_SYSTEM_ERROR)
-                    val data = if (json.isNull("data")) null else json.opt("data")
-                    if (logSuccess || code != IcsErrorCode.ICS_OK) {
-                        log(formatResult(name, code, json.optString("message"), data))
-                    }
-                    if (code == IcsErrorCode.ICS_OK) onSuccess?.invoke(data)
-                }
+    private fun jsonCallback(name: String, logSuccess: Boolean, onSuccess: ((Any?) -> Unit)?): IIcsCallback {
+        // Created after onDestroy() (for example a cleanup call): keep no reference to the page.
+        if (destroyed) return JsonCallback(null, name, logSuccess, null)
+        return JsonCallback(this, name, logSuccess, onSuccess).also { activeCallbacks += it }
+    }
+
+    private fun handleResult(name: String, logSuccess: Boolean, onSuccess: ((Any?) -> Unit)?, result: String?) {
+        val json = parse(result)
+        if (json == null) {
+            // Not the standard envelope (for example a device with an older device service).
+            // Show the raw result instead of guessing a code.
+            log("$name → ${getString(R.string.raw_result)}\n${result ?: "null"}")
+            return
+        }
+        val code = json.optInt("code", IcsErrorCode.ICS_SYSTEM_ERROR)
+        val data = if (json.isNull("data")) null else json.opt("data")
+        if (logSuccess || code != IcsErrorCode.ICS_OK) {
+            log(formatResult(name, code, json.optString("message"), data))
+        }
+        if (code == IcsErrorCode.ICS_OK) onSuccess?.invoke(data)
+    }
+
+    /**
+     * A static (non-inner) Binder stub. The remote service may hold it after the page closes,
+     * so it drops the page and the success handler in [detach] instead of leaking them.
+     */
+    private class JsonCallback(
+        owner: BaseDemoActivity?,
+        private val name: String,
+        private val logSuccess: Boolean,
+        onSuccess: ((Any?) -> Unit)?
+    ) : IIcsCallback.Stub() {
+        @Volatile private var owner: BaseDemoActivity? = owner
+        @Volatile private var onSuccess: ((Any?) -> Unit)? = onSuccess
+
+        override fun onResult(result: String?) {
+            val page = owner ?: return
+            page.runOnUiThread {
+                // Read the fields again: the page may have been destroyed while the result was queued.
+                if (owner != null) page.handleResult(name, logSuccess, onSuccess, result)
             }
         }
+
+        fun detach() {
+            owner = null
+            onSuccess = null
+        }
+    }
 
     /** Prints a code with its localized description (Guide §4.2) and the returned data. */
     protected fun formatResult(name: String, code: Int, message: String, data: Any?): String {

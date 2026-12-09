@@ -4,10 +4,10 @@ An Android app that shows how to integrate and call every feature of iCS SDK. Ea
 
 ## Try the Prebuilt APK
 
-Install [ics-sdk-sample-1.0.0.apk](ics-sdk-sample-1.0.0.apk) on an iMin device running Android 13 or later to try every feature without building the project:
+Install [ics-sdk-sample-1.0.1.apk](ics-sdk-sample-1.0.1.apk) on an iMin device running Android 13 or later to try every feature without building the project:
 
 ```bash
-adb install -r ics-sdk-sample-1.0.0.apk
+adb install -r ics-sdk-sample-1.0.1.apk
 ```
 
 The APK is debug-signed and intended for evaluation only.

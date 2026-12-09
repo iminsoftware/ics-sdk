@@ -37,7 +37,7 @@ class LightActivity : BaseDemoActivity() {
 
     override fun onDestroy() {
         // Guide §16: release the USB connection.
-        if (connected) runSafely("close") { light.close(callback("close")) }
+        if (connected) runSafely("close") { light.close(errorsOnly("close")) }
         super.onDestroy()
     }
 }

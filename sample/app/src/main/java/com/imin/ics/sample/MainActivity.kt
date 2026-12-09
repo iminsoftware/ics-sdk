@@ -41,9 +41,8 @@ class MainActivity : AppCompatActivity() {
         binding.versionView.text = getString(R.string.main_sdk_version, ICS.getVersion())
 
         binding.initButton.setOnClickListener {
-            if (app.state == SampleApp.State.CONNECTED || app.state == SampleApp.State.CONNECTING) {
-                app.releaseSdk()
-            }
+            // Release first so init() never runs twice. ICS.release() is a no-op if init() never succeeded.
+            if (app.state != SampleApp.State.RELEASED) app.releaseSdk()
             app.initSdk()
         }
         binding.releaseButton.setOnClickListener { app.releaseSdk() }
