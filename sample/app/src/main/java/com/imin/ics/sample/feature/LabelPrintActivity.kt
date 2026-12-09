@@ -54,25 +54,25 @@ class LabelPrintActivity : BaseDemoActivity() {
 
         // §8.6 Border. PATH draws a line from posX/posY to endX/endY.
         canvas.renderArea(
-            AreaStyle(shape = Shape.BOX, posX = 4, posY = 4, width = 392, height = 232, thick = 2),
+            AreaStyle(shape = Shape.BOX, posX = 4, posY = 4, width = 372, height = 222, thick = 2),
             errorsOnly("renderArea")
         )
 
         // §8.2 Text
         canvas.renderText(
             "Product Name",
-            LabelTextStyle(posX = 20, posY = 20, textSize = 28, bold = true),
+            LabelTextStyle(posX = 20, posY = 40, textSize = 23, bold = true),
             errorsOnly("renderText")
         )
-        canvas.renderText("Price: 9.90", LabelTextStyle(posX = 20, posY = 60, textSize = 24), errorsOnly("renderText"))
+        canvas.renderText("Price: 9.90", LabelTextStyle(posX = 20, posY = 75, textSize = 20), errorsOnly("renderText"))
 
         // §8.3 Barcode
         canvas.renderBarCode(
-            "1234567890",
+            "123456",
             LabelBarcodeStyle(
                 posX = 20,
-                posY = 100,
-                barHeight = 80,
+                posY = 110,
+                barHeight = 60,
                 symbology = Symbology.CODE128,
                 readable = HumanReadable.POS_ONE
             ),
@@ -80,16 +80,16 @@ class LabelPrintActivity : BaseDemoActivity() {
         )
 
         // §8.4 Labels support QR codes only.
-        canvas.renderQrCode("https://www.imin.sg", LabelQrStyle(posX = 280, posY = 20, dot = 4), errorsOnly("renderQrCode"))
+        canvas.renderQrCode("https://www.imin.sg", LabelQrStyle(posX = 260, posY = 30, dot = 3), errorsOnly("renderQrCode"))
 
         // §8.5 Image
         canvas.renderBitmap(
-            SampleBitmaps.logo("iMin", width = 100, height = 40),
+            SampleBitmaps.logo("iMin", width = 90, height = 40),
             LabelBitmapStyle(posX = 280, posY = 180),
             errorsOnly("renderBitmap")
         )
 
-        // §8.7 3012 means no label paper was detected.
+//         §8.7 3012 means no label paper was detected.
         canvas.printCanvas(1, callback("printCanvas"))
     }
 }
