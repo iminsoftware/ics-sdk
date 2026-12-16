@@ -15,6 +15,12 @@ iCS SDK (iMin device Capability SDK) is a unified adaptation layer for iMin devi
 | Each device series has its own low-level hardware interfaces. | One API for all models. A single codebase works across the whole device lineup. |
 | Android 13 and Android 14+ differ significantly in system policies and permission model. | No version-specific branches. Your app code stays the same after a system upgrade. |
 
+## Demo
+
+The [sample app](sample) reading device information and changing common device settings on an iMin Swan 4:
+
+![iCS SDK sample app demo](docs/images/ics-sdk-demo-en.gif)
+
 ## Installation
 
 Add the JitPack repository in `settings.gradle`:
