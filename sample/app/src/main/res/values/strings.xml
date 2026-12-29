@@ -92,6 +92,15 @@
     <string name="am_grant_camera">6.16 Grant camera permission to this app</string>
     <string name="am_grant_all">6.17 Grant all declared permissions</string>
     <string name="am_grant_list">6.18 Grant camera and microphone in one call</string>
+    <string name="am_usb_perm_pkg_hint">Package name of the app</string>
+    <string name="am_usb_perm_enable">6.20 Skip USB authorization dialog for an app</string>
+    <string name="am_usb_perm_disable">6.21 Restore USB authorization dialog for an app</string>
+    <string name="am_usb_request">6.20 Verify: request USB permission for connected USB devices</string>
+    <string name="am_usb_no_device">No USB device found. Plug in a USB device first.</string>
+    <string name="am_usb_has_permission">%1$s: already has USB permission.</string>
+    <string name="am_usb_asking">%1$s: requesting USB permission. Watch whether the system authorization dialog appears.</string>
+    <string name="am_usb_granted">%1$s: USB permission GRANTED.</string>
+    <string name="am_usb_denied">%1$s: USB permission DENIED.</string>
 
     <!-- 7. Receipt printing -->
     <string name="rc_sample_receipt">Print a sample receipt</string>

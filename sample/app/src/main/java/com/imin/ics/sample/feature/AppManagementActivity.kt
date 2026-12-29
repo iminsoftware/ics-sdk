@@ -1,6 +1,13 @@
 package com.imin.ics.sample.feature
 
 import android.Manifest
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
 import android.os.Environment
 import com.imin.ics.sample.BaseDemoActivity
 import com.imin.ics.sample.R
@@ -140,9 +147,75 @@ class AppManagementActivity : BaseDemoActivity() {
             val json = JSONObject().put("applications", JSONArray().put(app))
             admin.sendAMCommandAsyn(json.toString(), callback("sendAMCommandAsyn(permissionGrants)"))
         }
+
+        // ---- §6.20 / §6.21 USB authorization allowlist ----------------------------------------
+        // Not a global switch: the key takes one package name, so call it once for every app.
+        val usbPackageInput = addInput(R.string.am_usb_perm_pkg_hint, "cn.wch.usbdemo")
+        addButton(R.string.am_usb_perm_enable) {
+            val pkg = usbPackageInput.text.toString().trim()
+            if (pkg.isEmpty()) {
+                log(getString(R.string.am_package_required))
+                return@addButton
+            }
+            admin.sendAdmin("enableUSBPermission", mapOf("packageName" to pkg), callback("sendAdmin(enableUSBPermission, $pkg)"))
+        }
+        addButton(R.string.am_usb_perm_disable) {
+            val pkg = usbPackageInput.text.toString().trim()
+            if (pkg.isEmpty()) {
+                log(getString(R.string.am_package_required))
+                return@addButton
+            }
+            admin.sendAdmin("disableUSBPermission", mapOf("packageName" to pkg), callback("sendAdmin(disableUSBPermission, $pkg)"))
+        }
+        // ---- §6.20 verification: ask Android for USB permission --------------------------------
+        // Run it before 6.20 (the system shows the authorization dialog) and after 6.20 (no dialog expected
+        // for the package in the allowlist). This button checks the permission of THIS sample app only, so to
+        // verify it, enter com.imin.ics.sample above, run 6.20, then tap this button. For another app
+        // (such as cn.wch.usbdemo), run 6.20 and then open that app to check.
+        addButton(R.string.am_usb_request) {
+            val devices = usbManager.deviceList.values.toList()
+            if (devices.isEmpty()) {
+                log(getString(R.string.am_usb_no_device))
+                return@addButton
+            }
+            registerUsbReceiver()
+            val intent = Intent(usbAction).setPackage(packageName)
+            val pendingIntent = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            devices.forEach { device ->
+                val name = describeUsb(device)
+                if (usbManager.hasPermission(device)) {
+                    log(getString(R.string.am_usb_has_permission, name))
+                } else {
+                    log(getString(R.string.am_usb_asking, name))
+                    usbManager.requestPermission(device, pendingIntent)
+                }
+            }
+        }
     }
 
+    private val usbManager get() = getSystemService(Context.USB_SERVICE) as UsbManager
+    private val usbAction get() = "$packageName.USB_PERMISSION"
+    private var usbReceiver: BroadcastReceiver? = null
+
+    /** VID/PID are readable without USB permission, so they identify the device before it is granted. */
+    private fun describeUsb(device: UsbDevice): String =
+        "${device.deviceName} (VID=0x${device.vendorId.toString(16)}, PID=0x${device.productId.toString(16)})"
+
+    /** Receives the result of UsbManager.requestPermission(). Registered once, removed in onDestroy(). */
+    private fun registerUsbReceiver() {
+        if (usbReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java) ?: return
+                val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+                log(getString(if (granted) R.string.am_usb_granted else R.string.am_usb_denied, describeUsb(device)))
+            }
+        }
+        registerReceiver(receiver, IntentFilter(usbAction), Context.RECEIVER_NOT_EXPORTED)
+        usbReceiver = receiver
+    }
     override fun onDestroy() {
+        usbReceiver?.let { runCatching { unregisterReceiver(it) } }
         // Restore the system bars this page hid so the device is not left without them.
         if (statusBarHidden) runSafely("setHideStatusBar(false)") { admin.setHideStatusBar(false, errorsOnly("setHideStatusBar")) }
         if (navigationBarHidden) {

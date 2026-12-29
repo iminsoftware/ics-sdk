@@ -92,6 +92,15 @@
     <string name="am_grant_camera">6.16 授予本應用程式相機權限</string>
     <string name="am_grant_all">6.17 授予全部宣告的權限</string>
     <string name="am_grant_list">6.18 一次授予相機和麥克風權限</string>
+    <string name="am_usb_perm_pkg_hint">應用程式套件名稱</string>
+    <string name="am_usb_perm_enable">6.20 設定應用程式免 USB 授權</string>
+    <string name="am_usb_perm_disable">6.21 撤銷應用程式免 USB 授權</string>
+    <string name="am_usb_request">6.20 驗證：對已連接的 USB 裝置申請 USB 權限</string>
+    <string name="am_usb_no_device">找不到 USB 裝置，請先插入 USB 裝置。</string>
+    <string name="am_usb_has_permission">%1$s：已擁有 USB 權限。</string>
+    <string name="am_usb_asking">%1$s：正在申請 USB 權限，請觀察系統是否彈出授權框。</string>
+    <string name="am_usb_granted">%1$s：USB 權限已授予。</string>
+    <string name="am_usb_denied">%1$s：USB 權限被拒絕。</string>
 
     <!-- 7. 收據列印 -->
     <string name="rc_sample_receipt">列印一張範例收據</string>

@@ -92,6 +92,15 @@
     <string name="am_grant_camera">6.16 授予本应用相机权限</string>
     <string name="am_grant_all">6.17 授予全部声明的权限</string>
     <string name="am_grant_list">6.18 一次授予相机和麦克风权限</string>
+    <string name="am_usb_perm_pkg_hint">应用包名</string>
+    <string name="am_usb_perm_enable">6.20 设置应用免 USB 授权</string>
+    <string name="am_usb_perm_disable">6.21 撤销应用免 USB 授权</string>
+    <string name="am_usb_request">6.20 验证：对已连接的 USB 设备申请 USB 权限</string>
+    <string name="am_usb_no_device">未找到 USB 设备，请先插入 USB 设备。</string>
+    <string name="am_usb_has_permission">%1$s：已拥有 USB 权限。</string>
+    <string name="am_usb_asking">%1$s：正在申请 USB 权限，请观察系统是否弹出授权框。</string>
+    <string name="am_usb_granted">%1$s：USB 权限已授予。</string>
+    <string name="am_usb_denied">%1$s：USB 权限被拒绝。</string>
 
     <!-- 7. 小票打印 -->
     <string name="rc_sample_receipt">打印一张示例小票</string>
