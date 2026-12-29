@@ -797,6 +797,46 @@ Commands sent through `sendAMCommandAsyn` in 6.12, 6.13, 6.15 and 6.18 (`install
 | `data.<command>.code` | Result of that command: `0` success, `1` invalid value, `2` not supported, `3` system error. |
 | `data.<command>.msg` | Result description or error message. |
 
+### 6.20 Skip the USB Authorization Dialog for an App
+
+| Property | Description |
+| --- | --- |
+| Method | `fun sendAdmin(key: String, params: Map<String, Any>, cb: IIcsCallback)`<br>`fun sendAdmin(key: String, jsonParams: String, cb: IIcsCallback)` |
+| Function | Adds an app to the device's USB authorization allowlist. After this call, the system no longer shows the authorization dialog when the app opens a USB device with `UsbManager.openDevice()` |
+| Parameter | `key`: String, fixed to `"enableUSBPermission"`<br>`params`: Map, `{"packageName": "<app package name>"}`. `jsonParams` takes the same content as a JSON string<br>`cb`: result callback |
+| Return Parameter | `code=0` means the app is in the allowlist. It is also `0` if the app was already in it. Returns `1006` if `packageName` is empty or the system setting could not be written; see `message` |
+| Note | This is not a global switch. Call it once for every package name. Apps that are not in the allowlist still get the authorization dialog. Pass `packageName` only. Do not pass a Boolean `value` |
+
+Example:
+
+```kotlin
+ICS.admin().sendAdmin(
+    "enableUSBPermission",
+    mapOf("packageName" to "com.example.app"),
+    callback
+)
+```
+
+### 6.21 Restore the USB Authorization Dialog for an App
+
+| Property | Description |
+| --- | --- |
+| Method | `fun sendAdmin(key: String, params: Map<String, Any>, cb: IIcsCallback)`<br>`fun sendAdmin(key: String, jsonParams: String, cb: IIcsCallback)` |
+| Function | Removes an app from the USB authorization allowlist set in 6.20. The system shows the authorization dialog for the app again |
+| Parameter | `key`: String, fixed to `"disableUSBPermission"`<br>`params`: Map, `{"packageName": "<app package name>"}`. Same as 6.20<br>`cb`: result callback |
+| Return Parameter | `code=0` means the app is no longer in the allowlist. It is also `0` if the app was not in it. Returns `1006` if `packageName` is empty or the system setting could not be written; see `message` |
+| Note | Not supported on devices that run Android 13 or below with an earlier device service. The call returns `1001`. 6.20 is not affected |
+
+Example:
+
+```kotlin
+ICS.admin().sendAdmin(
+    "disableUSBPermission",
+    mapOf("packageName" to "com.example.app"),
+    callback
+)
+```
+
 ## 7. Receipt Printing
 
 Receipt printing is available through `ICS.printer().lineApi()`. A typical flow is `initLine()` → several `printText()` / `printBarCode()` / `printQrCode()` calls → `printAndFeedPaper()` to feed paper → `autoOut()` to cut.

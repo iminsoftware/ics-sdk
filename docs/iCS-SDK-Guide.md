@@ -797,6 +797,46 @@ ICS.admin().sendAMCommandAsyn(json.toString(), callback)
 | `data.<指令名>.code` | 该指令的结果：`0` 成功，`1` 参数无效，`2` 设备不支持，`3` 系统错误。 |
 | `data.<指令名>.msg` | 结果说明或错误信息。 |
 
+### 6.20 设置应用免 USB 授权
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun sendAdmin(key: String, params: Map<String, Any>, cb: IIcsCallback)`<br>`fun sendAdmin(key: String, jsonParams: String, cb: IIcsCallback)` |
+| 功能 | 把应用加入设备的 USB 授权白名单。调用后，该应用用 `UsbManager.openDevice()` 打开 USB 设备时，系统不再弹出授权框 |
+| 参数 | `key`：String，固定为 `"enableUSBPermission"`<br>`params`：Map，`{"packageName": "<应用包名>"}`。`jsonParams` 传同样内容的 JSON 字符串<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示该应用已在白名单中，应用本来就在白名单中时同样返回 `0`。`packageName` 为空或系统设置写入失败时返回 `1006`，原因见 `message` |
+| 说明 | 不是全局开关，每个包名需要单独调用一次。不在白名单中的应用仍会弹出授权框。只传 `packageName`，不要传 Boolean 类型的 `value` |
+
+示例：
+
+```kotlin
+ICS.admin().sendAdmin(
+    "enableUSBPermission",
+    mapOf("packageName" to "com.example.app"),
+    callback
+)
+```
+
+### 6.21 撤销应用免 USB 授权
+
+| 属性 | 说明 |
+| --- | --- |
+| 方法 | `fun sendAdmin(key: String, params: Map<String, Any>, cb: IIcsCallback)`<br>`fun sendAdmin(key: String, jsonParams: String, cb: IIcsCallback)` |
+| 功能 | 把应用从 6.20 设置的 USB 授权白名单中移除，系统对该应用恢复弹出授权框 |
+| 参数 | `key`：String，固定为 `"disableUSBPermission"`<br>`params`：Map，`{"packageName": "<应用包名>"}`，与 6.20 相同<br>`cb`：结果回调 |
+| 返回参数 | `code=0` 表示该应用已不在白名单中，应用本来就不在白名单中时同样返回 `0`。`packageName` 为空或系统设置写入失败时返回 `1006`，原因见 `message` |
+| 说明 | 在 Android 13 及以下、且设备使用较早版本设备服务的机型上不支持，返回 `1001`。6.20 不受影响 |
+
+示例：
+
+```kotlin
+ICS.admin().sendAdmin(
+    "disableUSBPermission",
+    mapOf("packageName" to "com.example.app"),
+    callback
+)
+```
+
 ## 7. 小票打印
 
 小票打印接口通过 `ICS.printer().lineApi()` 获取。典型流程：`initLine()` → 多次 `printText()` / `printBarCode()` / `printQrCode()` 等 → `printAndFeedPaper()` 走纸 → `autoOut()` 切纸。
